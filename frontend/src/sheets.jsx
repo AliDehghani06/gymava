@@ -10,6 +10,7 @@ import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, w
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, dateLocale, instrFor, exerciseNameFor, exerciseNameClass, getLang, INSTR_LANGS } from './lib/i18n.js'
+import { toJalaaliDate, toGregorianDate, toGregorianIso, daysInJalaliMonth, jalaliMonthName, fmtJalali } from './lib/jalali.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -1891,6 +1892,65 @@ export const dayAddRoutineSheet = day => ui().openSheet(close => <DayAddRoutine 
 // day. Only its place in history moves — the sets, the volume and the notes are the record, and
 // the session keeps the length it had. The PR badges of the exercises it trained are worked out
 // again, because "this was a record" is a claim about the sessions before it.
+function DateInputRow({ title, value, max, onChange, calendar = 'gregorian', lang = 'en' }) {
+  if (calendar !== 'jalali') {
+    return (
+      <Row icon="calendar" title={title}>
+        <input type="date" className="timef" value={value} max={max} onChange={e => onChange(e.target.value)} />
+      </Row>
+    )
+  }
+  const j = toJalaaliDate(value || todayISO()) || { jy: 1405, jm: 1, jd: 1 }
+  const maxJ = toJalaaliDate(max || todayISO())
+  const daysIn = daysInJalaliMonth(j.jy, j.jm)
+
+  const startY = Math.min(j.jy, maxJ ? maxJ.jy : 1405)
+  const years = []
+  for (let y = startY; y >= Math.max(1390, startY - 15); y--) years.push(y)
+
+  const onYear = ny => {
+    const yVal = Number(ny)
+    const dMax = daysInJalaliMonth(yVal, j.jm)
+    const dVal = Math.min(j.jd, dMax)
+    const iso = toGregorianIso(yVal, j.jm, dVal)
+    onChange(max && iso > max ? max : iso)
+  }
+  const onMonth = nm => {
+    const mVal = Number(nm)
+    const dMax = daysInJalaliMonth(j.jy, mVal)
+    const dVal = Math.min(j.jd, dMax)
+    const iso = toGregorianIso(j.jy, mVal, dVal)
+    onChange(max && iso > max ? max : iso)
+  }
+  const onDay = nd => {
+    const dVal = Number(nd)
+    const iso = toGregorianIso(j.jy, j.jm, dVal)
+    onChange(max && iso > max ? max : iso)
+  }
+
+  return (
+    <Row icon="calendar" title={title} subtitle={fmtJalali(value, true, false, { lang })}>
+      <div className="row" style={{ gap: 4 }}>
+        <select className="timef" style={{ width: 62, padding: '4px 6px' }} value={j.jd} onChange={e => onDay(e.target.value)}>
+          {Array.from({ length: daysIn }, (_, i) => i + 1).map(d => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+        <select className="timef" style={{ width: 105, padding: '4px 6px' }} value={j.jm} onChange={e => onMonth(e.target.value)}>
+          {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+            <option key={m} value={m}>{t(jalaliMonthName(m, lang))}</option>
+          ))}
+        </select>
+        <select className="timef" style={{ width: 72, padding: '4px 6px' }} value={j.jy} onChange={e => onYear(e.target.value)}>
+          {years.map(y => (
+            <option key={y} value={y}>{y}</option>
+          ))}
+        </select>
+      </div>
+    </Row>
+  )
+}
+
 function WorkoutDateEdit({ w, onDone, close }) {
   const [date, setDate] = useState(w.d)
   const [time, setTime] = useState(startTimeOf(w))
@@ -1912,8 +1972,7 @@ function WorkoutDateEdit({ w, onDone, close }) {
   return <>
     <h3>{t('Change date & time')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('The session keeps its length. Personal records are worked out again from the new order.')}</div>
-    <Row icon="calendar" title={t('Date')}>
-      <input type="date" className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
+    <DateInputRow title={t('Date')} value={date} max={today} onChange={setDate} calendar={S().calendar} lang={getLang()} />
     <Row icon="clock" title={t('Start time')}>
       <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
     <div style={{ height: 18 }} />
@@ -2104,37 +2163,64 @@ export const workoutDetailSheet = w => ui().openSheet(close => <WorkoutDetail w=
 /* ============================ calendar ============================ */
 function Calendar({ start, close }) {
   const st = useStore(s => s.S)
+  const isJalali = st.calendar === 'jalali'
+  const lang = getLang()
   const [cur, setCur] = useState(() => { const d = start ? new Date(start) : new Date(); d.setDate(1); return d })
+  const [jCur, setJCur] = useState(() => {
+    const j = toJalaaliDate(start || todayISO())
+    return { jy: j ? j.jy : 1405, jm: j ? j.jm : 1 }
+  })
   const y = cur.getFullYear(), mo = cur.getMonth()
+  const jy = jCur.jy, jm = jCur.jm
   const byDay = {}
   st.workouts.forEach(w => {
     const day = workoutDay(w)
     if (day) (byDay[day] = byDay[day] || []).push(w)
   })
-  // Which column the 1st sits in, and therefore how many blanks come before it.
   const ws = weekStartOf(st)
-  const startOffset = weekDayOffset(new Date(y, mo, 1).getDay(), ws)
-  const daysIn = new Date(y, mo + 1, 0).getDate()
-  const monthWs = st.workouts.filter(w => workoutDay(w)?.startsWith(y + '-' + String(mo + 1).padStart(2, '0')))
+
+  let startOffset, daysIn, monthWs, headerTitle, onPrev, onNext, getIsoForDay
+  if (isJalali) {
+    const gFirst = toGregorianDate(jy, jm, 1)
+    startOffset = weekDayOffset(gFirst.getDay(), ws)
+    daysIn = daysInJalaliMonth(jy, jm)
+    monthWs = st.workouts.filter(w => {
+      const j = toJalaaliDate(workoutDay(w))
+      return j && j.jy === jy && j.jm === jm
+    })
+    headerTitle = `${t(jalaliMonthName(jm, lang))} ${jy}`
+    onPrev = () => setJCur(c => c.jm === 1 ? { jy: c.jy - 1, jm: 12 } : { jy: c.jy, jm: c.jm - 1 })
+    onNext = () => setJCur(c => c.jm === 12 ? { jy: c.jy + 1, jm: 1 } : { jy: c.jy, jm: c.jm + 1 })
+    getIsoForDay = d => toGregorianIso(jy, jm, d)
+  } else {
+    startOffset = weekDayOffset(new Date(y, mo, 1).getDay(), ws)
+    daysIn = new Date(y, mo + 1, 0).getDate()
+    monthWs = st.workouts.filter(w => workoutDay(w)?.startsWith(y + '-' + String(mo + 1).padStart(2, '0')))
+    headerTitle = `${t(MONTHS_LONG[mo])} ${y}`
+    onPrev = () => setCur(new Date(y, mo - 1, 1))
+    onNext = () => setCur(new Date(y, mo + 1, 1))
+    getIsoForDay = d => y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0')
+  }
+
   const monthVol = monthWs.reduce((a, w) => a + (w.vol || 0), 0)
   const monthMs = monthWs.reduce((a, w) => a + Math.max(0, (w.end || w.start) - w.start), 0)
   const cells = []
   for (let i = 0; i < startOffset; i++) cells.push(<div key={'e' + i} />)
   for (let d = 1; d <= daysIn; d++) {
-    const iso = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0')
-    const ws = byDay[iso], planned = effectiveRoutineIds(st, iso).length > 0, ovr = st.dayPlan[iso] !== undefined
-    const dotCls = ws ? 'done' : ovr && planned ? 'ovr' : planned ? 'plan' : ''
-    cells.push(<button key={d} className={'cal-d' + (ws ? ' has' : '') + (iso === todayISO() ? ' today' : '')} onClick={() => {
-      if (!ws) { close(); dayOverrideSheet(iso); return }
-      if (ws.length === 1) { close(); workoutDetailSheet(ws[0]); return }
-      close(); ui().openSheet(c2 => <><h3>{fmtDate(iso, true)}</h3><div className="list">{ws.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div></>)
+    const iso = getIsoForDay(d)
+    const wsDay = byDay[iso], planned = effectiveRoutineIds(st, iso).length > 0, ovr = st.dayPlan[iso] !== undefined
+    const dotCls = wsDay ? 'done' : ovr && planned ? 'ovr' : planned ? 'plan' : ''
+    cells.push(<button key={d} className={'cal-d' + (wsDay ? ' has' : '') + (iso === todayISO() ? ' today' : '')} onClick={() => {
+      if (!wsDay) { close(); dayOverrideSheet(iso); return }
+      if (wsDay.length === 1) { close(); workoutDetailSheet(wsDay[0]); return }
+      close(); ui().openSheet(c2 => <><h3>{fmtDate(iso, true)}</h3><div className="list">{wsDay.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div></>)
     }}><span>{d}</span><i className={dotCls} /></button>)
   }
   return <>
     <div className="row between" style={{ marginBottom: 2 }}>
-      <button className="iconbtn" onClick={() => setCur(new Date(y, mo - 1, 1))} aria-label={t('Previous month')}><Icon name="chevronLeft" /></button>
-      <h3 style={{ margin: 0 }}>{t(MONTHS_LONG[mo])} {y}</h3>
-      <button className="iconbtn" onClick={() => setCur(new Date(y, mo + 1, 1))} aria-label={t('Next month')}><Icon name="chevronRight" /></button>
+      <button className="iconbtn" onClick={onPrev} aria-label={t('Previous month')}><Icon name="chevronLeft" /></button>
+      <h3 style={{ margin: 0 }}>{headerTitle}</h3>
+      <button className="iconbtn" onClick={onNext} aria-label={t('Next month')}><Icon name="chevronRight" /></button>
     </div>
     <div className="small muted" style={{ textAlign: 'center' }}>{monthWs.length ? `${t(monthWs.length === 1 ? '{0} workout' : '{0} workouts', monthWs.length)} · ${fmtDur(monthMs)} · ${fmtVol(monthVol, st.unit)}` : t('No workouts this month')}</div>
     <div className="cal-grid">{weekOrder(ws).map(d => <div key={d} className="cal-h">{t(DAYS[d])}</div>)}{cells}</div>
@@ -2231,8 +2317,7 @@ function LogPastWorkout({ initial, close }) {
   return <>
     <h3>{t('Log a past workout')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Logged on the usual workout screen, without timers.')}</div>
-    <Row icon="calendar" title={t('Date')}>
-      <input type="date" className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
+    <DateInputRow title={t('Date')} value={date} max={today} onChange={setDate} calendar={st.calendar} lang={getLang()} />
     <Row icon="clock" title={t('Start time')}>
       <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
     <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={!(dur >= 1)} onChange={v => setDur(Math.round(v))} />
