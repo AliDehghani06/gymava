@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.10 — 2026-10-08
+
+- **Solar Hijri (Jalali / تقویم شمسی) calendar support**:
+  - Full toggle between Gregorian and Solar Hijri in **Settings → General**.
+  - Integrated `jalaali-js` using the astronomical Borkowski algorithm for precise two-way date conversions.
+  - Added **Saturday** to "Week starts on" options, with automatic default when switching to Solar Hijri.
+  - Monthly calendar sheet adapts to Jalali months (Farvardin to Esfand) with correct weekday alignment and workout filtering.
+  - Backfill workout logger and date change sheets feature a responsive, localized Jalali date picker (`DateInputRow`) with automatic day clamping.
+  - Home screen week strip and activity Heatmap display Solar Hijri day numbers, month labels, and formatted dates.
+  - Uncompromised data integrity: all workout and body weight records remain standard ISO Gregorian internally for 100% server sync and export compatibility.
+
 ## v1.3.9 — 2026-09-28
 
 The milestone was "edit your history", and it is in: fix a saved workout after the fact, move it to

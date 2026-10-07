@@ -48,8 +48,9 @@ if you want to try it before installing anything.
   browsable by muscle on a body map. Filter by the equipment you own.
 - Four starter plans (Push/Pull/Legs, Upper/Lower, Full Body, 5×5) that load as ordinary,
   editable routines.
-- Move a session to another day without touching the weekly plan. The week starts on Monday or
-  Sunday, your choice.
+- Move a session to another day without touching the weekly plan. The week starts on Monday,
+  Sunday, or Saturday, your choice.
+- Gregorian and Solar Hijri (Shamsi / جلالی) calendar support with an instant toggle in Settings.
 - Supersets, warm-up sets, drop sets and rest-pause, timed exercises (planks, hangs, carries),
   cardio by time and speed, rest time per exercise, planned deloads.
 - Your own exercises, with your own photo, GIF or short video. Location data is stripped on the
