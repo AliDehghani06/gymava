@@ -1,0 +1,13 @@
+{
+  "name": "gymava",
+  "version": "1.3.9",
+  "author": "Ali Dehghani <186277740+AliDehghani06@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AliDehghani06/gymava.git"
+  },
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}
