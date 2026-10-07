@@ -1,0 +1,27 @@
+{
+  "name": "gymava-mcp",
+  "version": "0.1.0",
+  "author": "Ali Dehghani <186277740+AliDehghani06@users.noreply.github.com>",
+  "repository": "https://github.com/AliDehghani06/gymava.git",
+  "private": true,
+  "type": "module",
+  "description": "MCP (Model Context Protocol) bridge for Gymava — lets an external LLM read your routines, workouts, body-weight log, estimated 1RMs and muscle balance from your self-hosted data. Read-only, stdio transport; no extra container.",
+  "license": "AGPL-3.0-or-later",
+  "main": "src/index.js",
+  "bin": {
+    "gymava-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "vitest run",
+    "check:node-loadable": "node scripts/check-node-loadable.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.11",
+    "vitest": "^4.1.10"
+  }
+}
