@@ -1,14 +1,16 @@
 # Dependencies
 node_modules/
-*/node_modules/
+**/node_modules/
+**/node_modules/**
 
 # Build artifacts
 dist/
-*/dist/
+**/dist/
+**/dist/**
 
 # Test coverage
 coverage/
-*/coverage/
+**/coverage/
 
 # Local cache & tooling
 .codebase-memory/
