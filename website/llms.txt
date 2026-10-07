@@ -1,0 +1,22 @@
+# Gymava
+
+> Free, open-source gym & body-weight tracker (AGPL-3.0). Runs as a standalone
+> Android app (sideloaded APK) or self-hosted with Docker (passkey profiles,
+> multi-device sync, PWA). No account required, no cloud, no telemetry.
+
+## Docs
+- [Complete reference](docs.html): every feature, self-hosting, every .env setting, AI Coach, imports (FitNotes/Strong/Hevy/Apple Health), backups, MCP server, troubleshooting
+- [HTTP API](api.html): OpenAPI spec, also at [openapi.yaml](openapi.yaml)
+- [README](https://raw.githubusercontent.com/AliDehghani06/gymava/main/README.md): project overview in Markdown
+- [Documentation index](https://github.com/AliDehghani06/gymava/blob/main/docs/README.md): every guide by audience, plus an [FAQ](https://raw.githubusercontent.com/AliDehghani06/gymava/main/docs/FAQ.md)
+
+## Try & get it
+- [Android APK](https://github.com/AliDehghani06/gymava/releases/latest): signed, sideloadable APK and release notes
+- [About](about.html): the story and every release
+
+## How it is built
+- Developed with Claude Code (Anthropic's coding agent); changes are reviewed, tested and released by the maintainer. The app itself needs no AI service; the AI coach and MCP server are optional.
+
+## Source & community
+- [GitHub repository](https://github.com/AliDehghani06/gymava): code, issues, pull requests, releases
+- [Discussions](https://github.com/AliDehghani06/gymava/discussions): questions and ideas

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- GENERATED FILE - do not edit by hand.
+     Built by scripts/build-api-docs.mjs from api/openapi.yaml (Gymava API v${spec.info.version}).
+     Regenerate with: node scripts/build-api-docs.mjs -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>API — Gymava</title>
+<meta name="description" content="The complete Gymava HTTP API, documented as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:title" content="Gymava API reference">
+<meta property="og:description" content="The complete Gymava HTTP API as an OpenAPI spec: passkey auth, state sync, push notifications, pairing and admin routes.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gymava">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gymava API reference">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css?v=21">
+<script>document.documentElement.className += ' js'</script>
+<style>${css}</style>
+</head>
+<body class="topnav dock">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav><div class="wrap nav-in">
+  <a class="brand" href="/">
+    <img src="icon-180.png" alt="" width="24" height="24">
+    Gymava
+  </a>
+  <div class="nav-quick">
+    <a class="ql site" href="/#features">Features</a>
+    <a class="ql site" href="/#screens">Screenshots</a>
+    <a class="ql site" href="/#demo">Demo</a>
+    <a class="ql site" href="/docs.html">Docs</a>
+    <a class="ql site" href="/api.html">API</a>
+    <a class="ql site" href="/about.html">About</a>
+    <a class="ql" href="https://github.com/AliDehghani06/gymava" rel="noopener">GitHub <span data-gh="stars"></span></a>
+    <a class="cta" href="/#download">Download</a>
+  </div>
+  <button class="nav-toggle" id="navtoggle" aria-expanded="false" aria-controls="sitemenu" aria-label="Menu">
+    <span></span><span></span>
+  </button>
+</div></nav>
+
+<!-- The navigation sheet: the header's links again, for the widths where the bar has
+     room only for the brand and the download. Byte-identical on every page, like the
+     bar above it — nothing is ever dropped because of which page you are on. -->
+<div class="navsheet" id="sitemenu" role="navigation" aria-label="Site" aria-hidden="true">
+  <div class="nl-rows">
+    <a class="nl" href="/#features">Features</a>
+    <a class="nl" href="/#screens">Screenshots</a>
+    <a class="nl" href="/#demo">Demo</a>
+    <a class="nl" href="/docs.html">Docs</a>
+    <a class="nl" href="/api.html">API</a>
+    <a class="nl" href="/about.html">About</a>
+    <a class="nl" href="https://github.com/AliDehghani06/gymava" rel="noopener">GitHub <span data-gh="stars"></span></a>
+  </div>
+</div>
+
+<!-- The one control that opens the contents, at every width. The drawer it opens is
+     closed in CSS, so it is shut on first paint whether or not the script runs. -->
+<button class="toc-btn" id="tocbtn" aria-expanded="false" aria-controls="menu">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>
+  Contents
+</button>
+
+<!-- The contents drawer: one list, one way in, one way out. Closed by default at
+     every width, and no preference is remembered — see .side in styles.css. -->
+<aside class="side" id="menu" aria-label="Contents" aria-hidden="true">
+  <div class="side-top">
+    <p class="side-title">Contents</p>
+    <button class="rail-close" aria-label="Close contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <p class="side-label">On this page</p>
+  <a class="side-link" href="#overview"><b>Overview</b><span>Auth model, sessions, conventions</span></a>
+${railTags}
+  <a class="side-link" href="#schemas"><b>Schemas</b><span>The state blob, the error shape &amp; co.</span></a>
+  <p class="side-label">More</p>
+  <a class="side-link" href="/"><b>Home</b><span>The tour, the demo, the download</span></a>
+  <a class="side-link" href="/docs.html"><b>Docs</b><span>Install, self-host, import</span></a>
+  <a class="side-link" href="/about.html"><b>About</b><span>The story and the milestones</span></a>
+</aside>
+
+<main id="main" class="api-main">
+  <h1>API</h1>
+  <p class="lead">Every route the Gymava backend serves — passkey auth, state sync,
+     push, pairing, admin — as one hand-written
+     OpenAPI&nbsp;spec. The same file lives
+     <a href="https://github.com/AliDehghani06/gymava/blob/main/api/openapi.yaml" rel="noopener">in the repository</a>
+     at <code>api/openapi.yaml</code>, next to the one server file it documents.</p>
+  <div class="actions api-actions">
+    <a class="btn" href="openapi.yaml" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      Download openapi.yaml</a>
+  </div>
+  <p class="api-facts">
+    <span>OpenAPI ${esc(spec.openapi)}</span>
+    <span>Gymava v${esc(spec.info.version)}</span>
+    <span>${ops.length} endpoints</span>
+    <span>${esc(spec.info.license.name)}</span>
+  </p>
+
+  <section class="api-sec" id="overview">
+    <h2>Overview</h2>
+    <p class="sub">${mdCell(spec.info.summary)}. One Node file, no framework, JSON-file
+       storage, HMAC-signed session cookies.</p>
+    <div class="srv">${serversHtml}
+    </div>
+    <div class="ov-grid">${overviewCards}
+    </div>
+  </section>
+
+  <div class="xall" aria-label="Card controls">
+    <button data-xall="1">Expand all</button>
+    <button data-xall="0">Collapse all</button>
+  </div>
+${tagSections}
+
+  <section class="api-sec" id="schemas">
+    <h2>Schemas</h2>
+    <p class="sub">The named shapes the endpoints above link to. The <code>State</code> blob
+       is <b>representative, not enforced</b> — the server stores it opaquely and the app
+       grows it over time.</p>
+    <div class="eps">
+${schemaCards}
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap foot">
+  <span class="c">Gymava · AGPL-3.0 · © 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
+  <div class="links">
+    <a href="docs.html">Docs</a>
+    <a href="about.html">About</a>
+    <a href="https://github.com/AliDehghani06/gymava" rel="noopener">GitHub</a>
+    <a href="/#download">Download</a>
+  </div>
+</div></footer>
+
+<script src="site.js?v=21" defer></script>
+<script>${js}</script>
+</body>
+</html>
