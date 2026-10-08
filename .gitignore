@@ -29,3 +29,7 @@ Thumbs.db
 # Runtime data
 api/data/
 data/
+
+# Local research and reference apps
+apps/
+apps
