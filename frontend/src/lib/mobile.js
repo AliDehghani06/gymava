@@ -283,3 +283,59 @@ async function pruneAutoBackups({ Filesystem, Directory }, written) {
     try { await Filesystem.deleteFile({ path: `${AUTO_BACKUP_DIR}/${n}`, directory: Directory.Documents }) } catch (e) { /* one stuck file does not stop the rest */ }
   }
 }
+
+// Hardware step sensor (Samsung Health / Google Health style hardware step counter).
+// Connects to the native StepSensor plugin registered in MainActivity.java.
+export async function getNativeStepStatus() {
+  if (!MOBILE) return { available: false, hasPermission: false, steps: 0 }
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    return await StepSensor.getStepStatus()
+  } catch (e) {
+    return { available: false, hasPermission: false, steps: 0 }
+  }
+}
+
+export async function requestNativeStepPermission() {
+  if (!MOBILE) return { granted: false }
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    return await StepSensor.requestPermission()
+  } catch (e) {
+    return { granted: false }
+  }
+}
+
+export async function getNativeTodaySteps() {
+  if (!MOBILE) return null
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    const res = await StepSensor.getTodaySteps()
+    return typeof res?.steps === 'number' ? res.steps : null
+  } catch (e) {
+    return null
+  }
+}
+
+export async function startNativeStepListener(callback) {
+  if (!MOBILE) return () => {}
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    await StepSensor.startLiveTracking()
+    const handle = await StepSensor.addListener('stepChange', data => {
+      if (typeof data?.steps === 'number') {
+        callback(data.steps)
+      }
+    })
+    return () => {
+      handle.remove()
+      StepSensor.stopLiveTracking().catch(() => {})
+    }
+  } catch (e) {
+    return () => {}
+  }
+}

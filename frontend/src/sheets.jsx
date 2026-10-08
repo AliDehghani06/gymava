@@ -34,7 +34,8 @@ import {
 } from './lib/nutrition.js'
 import {
   DEFAULT_STEP_TARGET, calcStepMetrics, getStepsForDay, setStepsForDay,
-  addSteps, stepProgress, recentStepHistory
+  addSteps, stepProgress, recentStepHistory,
+  syncSensorSteps, getNativeStepStatus, requestNativeStepPermission, startNativeStepListener
 } from './lib/steps.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
@@ -1331,6 +1332,50 @@ function StepsSheet({ close }) {
   const prog = stepProgress(todayData.steps, target)
 
   const [stepsInput, setStepsInput] = useState(todayData.steps)
+  const [sensorStatus, setSensorStatus] = useState(null)
+
+  useEffect(() => {
+    let unsub = null
+    getNativeStepStatus().then(status => {
+      setSensorStatus(status)
+      if (status?.available && status?.hasPermission) {
+        syncSensorSteps(update).then(sVal => {
+          if (typeof sVal === 'number') setStepsInput(sVal)
+        })
+        startNativeStepListener(newSteps => {
+          update(s => {
+            s.stepLog = setStepsForDay(s, today, Math.max(s.stepLog?.[today] || 0, newSteps))
+          })
+          setStepsInput(prev => Math.max(prev, newSteps))
+        }).then(u => { unsub = u })
+      }
+    }).catch(() => {})
+
+    return () => {
+      if (typeof unsub === 'function') unsub()
+    }
+  }, [today])
+
+  const onEnableSensor = async () => {
+    const res = await requestNativeStepPermission()
+    const status = await getNativeStepStatus()
+    setSensorStatus(status)
+    if (res?.granted || status?.hasPermission) {
+      toast(t('Hardware step sensor connected!'))
+      const sVal = await syncSensorSteps(update)
+      if (typeof sVal === 'number') setStepsInput(sVal)
+    }
+  }
+
+  const onSyncSensor = async () => {
+    const count = await syncSensorSteps(update)
+    if (typeof count === 'number') {
+      setStepsInput(count)
+      toast(t('Steps synced: {0}', fmtNum(count)))
+    } else {
+      toast(t('Step count is up to date'))
+    }
+  }
 
   const onSaveSteps = val => {
     const sVal = Math.max(0, Math.round(Number(val) || 0))
@@ -1351,10 +1396,39 @@ function StepsSheet({ close }) {
   const history = recentStepHistory(st, 7)
 
   return <>
-    <div className="row between" style={{ marginBottom: 14 }}>
+    <div className="row space-between" style={{ marginBottom: 14 }}>
       <h3 style={{ margin: 0 }}>{t('Daily Steps & Activity')}</h3>
       <span className="small muted">{fmtDate(today, true)}</span>
     </div>
+
+    {/* Hardware Step Sensor Status Banner (Samsung / Google Health hardware coprocessor) */}
+    {sensorStatus?.available && (
+      sensorStatus?.hasPermission ? (
+        <div className="card" style={{ marginBottom: 14, padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
+          <div className="row space-between" style={{ alignItems: 'center' }}>
+            <div className="row" style={{ gap: 8, fontSize: 13, color: 'var(--green)', fontWeight: 600 }}>
+              <Icon name="check" style={{ fontSize: 15 }} />
+              <span>{t('Hardware sensor active')}</span>
+            </div>
+            <Button size="sm" variant="ghost" onClick={onSyncSensor} style={{ height: 28, fontSize: 12 }}>
+              {t('Sync')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="card" style={{ marginBottom: 14, padding: '12px 14px', background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.25)' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4, color: 'var(--fg)' }}>
+            {t('Hardware Step Sensor Available')}
+          </div>
+          <div className="small muted" style={{ marginBottom: 10 }}>
+            {t('Connect phone motion sensors for 100% accurate, low-power background step tracking like Samsung Health.')}
+          </div>
+          <Button size="sm" variant="primary" onClick={onEnableSensor}>
+            {t('Connect Sensor')}
+          </Button>
+        </div>
+      )
+    )}
 
     {/* Hero Card */}
     <div className="card" style={{ marginBottom: 14, background: 'var(--surface-2)', border: prog.achieved ? '1px solid var(--green)' : undefined }}>

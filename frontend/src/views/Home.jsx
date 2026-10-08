@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
@@ -16,7 +16,8 @@ import {
   getSleepForDay, calcReadinessScore, readinessStatus, DEFAULT_SLEEP_TARGET, QUALITY_LABELS
 } from '../lib/readiness.js'
 import { getNutritionForDay, calcMacroProgress, DEFAULT_MACROS, addQuickMacro } from '../lib/nutrition.js'
-import { getStepsForDay, stepProgress, DEFAULT_STEP_TARGET, addSteps } from '../lib/steps.js'
+import { getStepsForDay, stepProgress, DEFAULT_STEP_TARGET, addSteps, syncSensorSteps } from '../lib/steps.js'
+import { onAppActive } from '../lib/mobile.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -30,6 +31,11 @@ export default function Home() {
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const [weekOffset, setWeekOffset] = useState(0)
+
+  useEffect(() => {
+    syncSensorSteps(update)
+    onAppActive(() => syncSensorSteps(update))
+  }, [update])
 
   const today = new Date()
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the

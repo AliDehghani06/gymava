@@ -1,6 +1,9 @@
 // Daily steps, NEAT (Non-Exercise Activity Thermogenesis), and active distance tracking for Gymava.
 // 100% offline-first, local-first, date-keyed (YYYY-MM-DD).
 
+import { getNativeStepStatus, requestNativeStepPermission, getNativeTodaySteps, startNativeStepListener } from './mobile.js'
+import { todayISO } from './format.js'
+
 export const DEFAULT_STEP_TARGET = 10000
 
 /** Calculates estimated distance (km) and active calories burned based on steps. */
@@ -81,3 +84,30 @@ export function recentStepHistory(st, days = 7) {
   }
   return result
 }
+
+/**
+ * Synchronizes today's step count with the hardware step sensor (Samsung/Google Health style).
+ * Takes the maximum between existing recorded steps and the hardware sensor reading,
+ * so manual additions or sensor counts are never lost.
+ */
+export async function syncSensorSteps(updateStore) {
+  try {
+    const sensorSteps = await getNativeTodaySteps()
+    if (typeof sensorSteps === 'number' && sensorSteps >= 0 && typeof updateStore === 'function') {
+      const today = todayISO()
+      updateStore(s => {
+        const cur = s.stepLog?.[today]
+        const currentSteps = typeof cur === 'number' ? cur : (cur?.steps || 0)
+        if (sensorSteps > currentSteps) {
+          s.stepLog = setStepsForDay(s, today, sensorSteps)
+        }
+      })
+      return sensorSteps
+    }
+  } catch (e) {
+    // silently ignore errors
+  }
+  return null
+}
+
+export { getNativeStepStatus, requestNativeStepPermission, getNativeTodaySteps, startNativeStepListener }

@@ -65,4 +65,13 @@ describe('Daily Steps and Active Activity Tracking', () => {
     expect(hist[0].target).toBe(8000)
     expect(hist[0].steps).toBe(0)
   })
+
+  it('handles sensor sync gracefully when off-mobile or sensor not active', async () => {
+    const { syncSensorSteps } = await import('./steps.js')
+    let state = { stepLog: {} }
+    const updateStore = fn => fn(state)
+    const result = await syncSensorSteps(updateStore)
+    expect(result).toBeNull()
+    expect(state.stepLog).toEqual({})
+  })
 })
