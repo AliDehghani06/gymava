@@ -1,0 +1,162 @@
+/* LocationSwitcher component styles */
+.loc-switcher {
+  margin: 6px 0 12px;
+  width: 100%;
+}
+
+.loc-switcher-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.loc-switcher-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--sep-op, rgba(255, 255, 255, 0.08));
+  border-radius: var(--r, 12px);
+  color: var(--label-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all var(--fast, 140ms) var(--ease, ease-out);
+  user-select: none;
+}
+
+.loc-chip:hover {
+  background: var(--surface-2);
+  color: var(--label);
+}
+
+.loc-chip:active {
+  transform: scale(0.97);
+}
+
+.loc-chip.active {
+  background: var(--acc-soft, rgba(48, 209, 88, 0.16));
+  border-color: var(--acc);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--acc);
+}
+
+.loc-chip-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.loc-chip-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loc-chip-badge {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--label-2);
+}
+
+.loc-chip.active .loc-chip-badge {
+  background: var(--acc);
+  color: var(--on-acc, #000);
+  font-weight: 700;
+}
+
+.loc-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px dashed var(--sep, rgba(255, 255, 255, 0.2));
+  color: var(--label-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--fast, 140ms) var(--ease);
+}
+
+.loc-action-btn:hover {
+  background: var(--surface-2);
+  color: var(--acc);
+  border-color: var(--acc);
+}
+
+.loc-action-btn:active {
+  transform: scale(0.94);
+}
+
+/* Zero profiles banner prompt */
+.loc-switcher-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--sep-op, rgba(255, 255, 255, 0.08));
+  border-radius: var(--r, 12px);
+  margin: 4px 0 10px;
+  gap: 10px;
+}
+
+.loc-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.loc-banner-icon {
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.loc-banner-text {
+  font-size: 13px;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loc-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: var(--acc-soft, rgba(48, 209, 88, 0.16));
+  border: 1px solid var(--acc-line, rgba(48, 209, 88, 0.38));
+  border-radius: var(--r-sm, 8px);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--fast, 140ms) var(--ease);
+}
+
+.loc-banner-btn:hover {
+  background: var(--acc);
+  color: var(--on-acc, #000);
+}
+
+.loc-banner-btn:active {
+  transform: scale(0.96);
+}

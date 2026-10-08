@@ -104,3 +104,29 @@ describe('Library exercise-name casing per language', () => {
     })
   }
 })
+
+describe('Library location equipment filtering', () => {
+  it('filters exercises when a location profile is selected and restores on all equipment', () => {
+    mocks.S.equipProfiles = [
+      { id: 'loc1', name: 'Home Setup', type: 'home', icon: '🏠', equipment: ['body weight'] }
+    ]
+    mocks.S.activeEquipId = 'loc1'
+    mocks.S.equipFilterOn = true
+
+    const host = render()
+    const displayed = names(host)
+    for (const name of displayed) {
+      const ex = EXDB.find(e => e.n === name)
+      if (ex?.eq) {
+        expect(ex.eq).toBe('body weight')
+      }
+    }
+
+    // Click "All equipment"
+    const allChip = host.querySelectorAll('.loc-chip')[0]
+    expect(allChip).toBeTruthy()
+    act(() => allChip.click())
+
+    expect(mocks.S.equipFilterOn).toBe(false)
+  })
+})

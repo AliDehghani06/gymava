@@ -8,15 +8,17 @@ import { bestWeightFor } from '../lib/history.js'
 import { fmtNum, exCount } from '../lib/format.js'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { Thumb } from '../components/Media.jsx'
-import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
+import { exerciseDetailSheet, addToRoutineSheet, customExSheet, equipmentProfileSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import LocationSwitcher from '../components/LocationSwitcher.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { isFav, sortFavouritesFirst } from '../lib/favourites.js'
 
 export default function Library() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
@@ -24,8 +26,9 @@ export default function Library() {
   const [shown, setShown] = useState(40)
   const bpStrip = useRef(null), eqStrip = useRef(null)
   const profile = activeProfile(S)
+  const isFilterActive = !!(S?.equipFilterOn && !showAll && profile)
   const base = searchExercises(allExercises(S).filter(e => !bp || e.bp === bp), q)
-  const eqFiltered = (profile && !showAll) ? base.filter(e => exAvailable(S, e)) : base
+  const eqFiltered = isFilterActive ? base.filter(e => exAvailable(S, e)) : base
   const eqOpts = equipmentOf(eqFiltered)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
@@ -37,6 +40,24 @@ export default function Library() {
   // (idea and first version: GitLab !31) — how many are left, before scrolling to find out.
   const narrowed = !!(q.trim() || bp || eqOn)
 
+  const handleSelectLocation = (id) => {
+    if (!id) {
+      setShowAll(true)
+      update(s => { s.equipFilterOn = false })
+    } else {
+      setShowAll(false)
+      update(s => {
+        s.activeEquipId = id
+        s.equipFilterOn = true
+      })
+    }
+    setShown(40)
+  }
+
+  const handleManageLocations = () => {
+    equipmentProfileSheet(null)
+  }
+
   return <>
     <div className="hdr"><div><h1>{t('Exercises')}</h1><div className="sub">{t('{0} exercises with animations', EXDB.length)}</div></div>
       <Button size="sm" variant="tinted" icon="target" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
@@ -44,13 +65,13 @@ export default function Library() {
     <div className={'search' + (narrowed ? ' has-count' : '')} style={{ marginBottom: 10 }}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} />
       {narrowed && <span className="search-count" role="status" aria-label={exCount(f.length)}>{fmtNum(f.length)}</span>}</div>
-    {profile && <div className="small dim row" style={{ margin: '-4px 2px 10px', gap: 6, alignItems: 'center' }}>
-      <Icon name="dumbbell" style={{ fontSize: 13 }} />
-      {showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}
-      <button className="chip nocap" style={{ marginInlineStart: 'auto', padding: '3px 10px', fontSize: 12 }} onClick={() => setShowAll(v => !v)}>
-        {showAll ? t('Filter by "{0}"', profile.name) : t('Show all equipment')}
-      </button>
-    </div>}
+    <LocationSwitcher
+      S={S}
+      activeId={isFilterActive ? (profile?.id || S?.activeEquipId) : null}
+      filterOn={isFilterActive}
+      onSelect={handleSelectLocation}
+      onManage={handleManageLocations}
+    />
     {/* Changing body part keeps the equipment filter (issue #71): the eqOn fallback above drops
         it only for the current view if the new body part has nothing under it, without forgetting
         the choice. "All" clears it, since it spans every body part. */}
