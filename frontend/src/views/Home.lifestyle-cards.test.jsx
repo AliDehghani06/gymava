@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
+import { todayISO } from '../lib/format.js'
 import Home from './Home.jsx'
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
@@ -156,7 +157,7 @@ describe('Home lifestyle & athletic habits cards', () => {
   })
 
   it('displays logged sleep details in athletic readiness card', () => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayISO()
     mountWith({
       sleepLog: {
         [today]: { duration: 8, quality: 4 },
