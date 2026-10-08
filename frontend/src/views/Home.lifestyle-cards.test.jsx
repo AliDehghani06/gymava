@@ -10,7 +10,7 @@ vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
   waterSheet: vi.fn(), habitsSheet: vi.fn(), measurementsSheet: vi.fn(), weighInsSheet: vi.fn(),
-  sleepSheet: vi.fn(),
+  sleepSheet: vi.fn(), nutritionSheet: vi.fn(), stepsSheet: vi.fn(),
 }))
 
 let host, root
@@ -22,7 +22,7 @@ beforeEach(() => {
 })
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
-const mountWith = ({ showWaterCard, showHabitsCard, showReadinessCard, sleepLog } = {}) => {
+const mountWith = ({ showWaterCard, showHabitsCard, showReadinessCard, showNutritionCard, showStepsCard, sleepLog, nutritionLog, stepLog } = {}) => {
   act(() => {
     useStore.setState(s => ({
       S: {
@@ -36,11 +36,17 @@ const mountWith = ({ showWaterCard, showHabitsCard, showReadinessCard, sleepLog 
         showWaterCard,
         showHabitsCard,
         showReadinessCard,
+        showNutritionCard,
+        showStepsCard,
         waterTarget: 2500,
         waterQuickStep: 250,
         waterLog: {},
         habitsLog: {},
         sleepLog: sleepLog || {},
+        nutritionLog: nutritionLog || {},
+        stepLog: stepLog || {},
+        macroTargets: { cal: 2400, protein: 160, carbs: 260, fat: 70 },
+        stepTarget: 10000,
       },
       user: null,
     }))
@@ -159,6 +165,52 @@ describe('Home lifestyle & athletic habits cards', () => {
     const card = [...host.querySelectorAll('.card')].find(c => c.textContent.includes('Athletic Readiness'))
     expect(card).toBeTruthy()
     expect(card.textContent).toContain('8h sleep')
+  })
+
+  it('shows nutrition and steps cards by default and respects toggle props', () => {
+    mountWith({})
+    expect(headingByText('Nutrition & Macros')).toBeTruthy()
+    expect(headingByText('Daily Steps')).toBeTruthy()
+
+    mountWith({ showNutritionCard: false, showStepsCard: false })
+    expect(headingByText('Nutrition & Macros')).toBeFalsy()
+    expect(headingByText('Daily Steps')).toBeFalsy()
+  })
+
+  it('quick logs protein from Nutrition card', () => {
+    mountWith({})
+    const quickProteinBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('25g'))
+    expect(quickProteinBtn).toBeTruthy()
+    act(() => quickProteinBtn.click())
+    const state = useStore.getState().S
+    const values = Object.values(state.nutritionLog || {})
+    expect(values.length).toBe(1)
+    expect(values[0].protein).toBe(25)
+  })
+
+  it('quick logs 1k steps from Steps card', () => {
+    mountWith({})
+    const quickStepsBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('1k'))
+    expect(quickStepsBtn).toBeTruthy()
+    act(() => quickStepsBtn.click())
+    const state = useStore.getState().S
+    const values = Object.values(state.stepLog || {})
+    expect(values.length).toBe(1)
+    expect(values[0]).toBe(1000)
+  })
+
+  it('opens nutrition and steps sheets when cards are clicked', async () => {
+    const { nutritionSheet, stepsSheet } = await import('../sheets.jsx')
+    mountWith({})
+    const nutrCard = [...host.querySelectorAll('.card')].find(c => c.textContent.includes('Nutrition & Macros'))
+    expect(nutrCard).toBeTruthy()
+    act(() => nutrCard.click())
+    expect(nutritionSheet).toHaveBeenCalled()
+
+    const stepCard = [...host.querySelectorAll('.card')].find(c => c.textContent.includes('Daily Steps'))
+    expect(stepCard).toBeTruthy()
+    act(() => stepCard.click())
+    expect(stepsSheet).toHaveBeenCalled()
   })
 })
 

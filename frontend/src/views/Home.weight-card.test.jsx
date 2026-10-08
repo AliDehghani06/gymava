@@ -9,7 +9,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', measurementsSheet: vi.fn(),
-  sleepSheet: vi.fn(),
+  sleepSheet: vi.fn(), nutritionSheet: vi.fn(), stepsSheet: vi.fn(),
 }))
 
 let host, root

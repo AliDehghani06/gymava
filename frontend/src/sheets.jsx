@@ -27,6 +27,15 @@ import {
   readinessStatus, recentSleepHistory, DEFAULT_SLEEP_TARGET, QUALITY_LABELS,
   calcAverageFatigue
 } from './lib/readiness.js'
+import {
+  DEFAULT_MACROS, NUTRITION_PRESETS, getNutritionForDay, setNutritionForDay,
+  addQuickMacro, removeMeal, calcMacroCalories, macroRatios, calcMacroProgress,
+  recentNutritionHistory
+} from './lib/nutrition.js'
+import {
+  DEFAULT_STEP_TARGET, calcStepMetrics, getStepsForDay, setStepsForDay,
+  addSteps, stepProgress, recentStepHistory
+} from './lib/steps.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -1117,6 +1126,318 @@ function SleepSheet({ close }) {
 }
 export const sleepSheet = () => ui().openSheet(close => <SleepSheet close={close} />)
 export const readinessSheet = sleepSheet
+
+/* ============================ athletic nutrition & macros ============================ */
+function NutritionSheet({ close }) {
+  const st = useStore(s => s.S)
+  const today = todayISO()
+  const todayData = getNutritionForDay(st, today)
+  const targets = st.macroTargets || DEFAULT_MACROS
+  const prog = calcMacroProgress(todayData, targets)
+  const ratios = macroRatios(todayData.protein, todayData.carbs, todayData.fat)
+
+  const [mealName, setMealName] = useState('')
+  const [cal, setCal] = useState('')
+  const [protein, setProtein] = useState('')
+  const [carbs, setCarbs] = useState('')
+  const [fat, setFat] = useState('')
+
+  const onAddMeal = () => {
+    const c = Number(cal) || (Number(protein) * 4 + Number(carbs) * 4 + Number(fat) * 9)
+    if (!c && !protein && !carbs && !fat) return
+    update(s => {
+      s.nutritionLog = addQuickMacro(s.nutritionLog, {
+        name: mealName.trim() || t('Meal'),
+        cal: c,
+        protein: Number(protein) || 0,
+        carbs: Number(carbs) || 0,
+        fat: Number(fat) || 0,
+      }, today)
+    })
+    setMealName('')
+    setCal('')
+    setProtein('')
+    setCarbs('')
+    setFat('')
+    toast(t('Meal logged'))
+  }
+
+  const onQuickAddPreset = p => {
+    update(s => {
+      s.nutritionLog = addQuickMacro(s.nutritionLog, {
+        name: t(p.name),
+        cal: p.cal,
+        protein: p.protein,
+        carbs: p.carbs,
+        fat: p.fat,
+      }, today)
+    })
+    toast(t('Added {0}', t(p.name)))
+  }
+
+  const onDeleteMeal = mealId => {
+    update(s => {
+      s.nutritionLog = removeMeal(s.nutritionLog, mealId, today)
+    })
+  }
+
+  const history = recentNutritionHistory(st, 7)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 14 }}>
+      <h3 style={{ margin: 0 }}>{t('Athletic Nutrition & Macros')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+
+    {/* Hero Macro Card */}
+    <div className="card" style={{ marginBottom: 14, background: 'var(--surface-2)' }}>
+      <div className="row between" style={{ marginBottom: 10 }}>
+        <div>
+          <div className="small muted" style={{ fontWeight: 600 }}>{t('Energy Intake')}</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fg)' }}>
+            {todayData.cal} <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--muted)' }}>/ {targets.cal} kcal</span>
+          </div>
+        </div>
+        <div className="tag" style={{ background: prog.calPct > 100 ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)', color: prog.calPct > 100 ? 'var(--red)' : 'var(--green)', fontWeight: 600 }}>
+          {prog.calPct}% {prog.calRemaining === 0 ? t('Target reached') : t('{0} kcal left', prog.calRemaining)}
+        </div>
+      </div>
+
+      {/* Calories bar */}
+      <div style={{ width: '100%', height: 8, background: 'var(--track)', borderRadius: 4, overflow: 'hidden', marginBottom: 12 }}>
+        <div style={{ width: `${Math.min(100, prog.calPct)}%`, height: '100%', background: 'var(--acc)', borderRadius: 4, transition: 'width 0.3s ease' }} />
+      </div>
+
+      {/* Macro Breakdown */}
+      <div className="row between" style={{ gap: 8, paddingTop: 10, borderTop: '1px solid var(--sep)' }}>
+        {/* Protein */}
+        <div style={{ flex: 1, padding: '8px 10px', background: 'var(--card)', borderRadius: 8 }}>
+          <div className="small" style={{ color: '#818cf8', fontWeight: 600 }}>{t('Protein')}</div>
+          <div style={{ fontSize: 16, fontWeight: 700, margin: '2px 0' }}>{todayData.protein}g</div>
+          <div className="small muted" style={{ fontSize: 11 }}>/ {targets.protein}g ({prog.proteinPct}%)</div>
+        </div>
+        {/* Carbs */}
+        <div style={{ flex: 1, padding: '8px 10px', background: 'var(--card)', borderRadius: 8 }}>
+          <div className="small" style={{ color: 'var(--yellow)', fontWeight: 600 }}>{t('Carbs')}</div>
+          <div style={{ fontSize: 16, fontWeight: 700, margin: '2px 0' }}>{todayData.carbs}g</div>
+          <div className="small muted" style={{ fontSize: 11 }}>/ {targets.carbs}g ({prog.carbsPct}%)</div>
+        </div>
+        {/* Fat */}
+        <div style={{ flex: 1, padding: '8px 10px', background: 'var(--card)', borderRadius: 8 }}>
+          <div className="small" style={{ color: 'var(--orange)', fontWeight: 600 }}>{t('Fat')}</div>
+          <div style={{ fontSize: 16, fontWeight: 700, margin: '2px 0' }}>{todayData.fat}g</div>
+          <div className="small muted" style={{ fontSize: 11 }}>/ {targets.fat}g ({prog.fatPct}%)</div>
+        </div>
+      </div>
+
+      <div className="small muted" style={{ marginTop: 8, textAlign: 'center' }}>
+        {t('Macro ratio')}: {ratios.pPct}% {t('Protein')} · {ratios.cPct}% {t('Carbs')} · {ratios.fPct}% {t('Fat')}
+      </div>
+    </div>
+
+    {/* Quick Athlete Presets */}
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div className="small muted" style={{ marginBottom: 8, fontWeight: 600 }}>{t('Quick add for athletes')}</div>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+        {NUTRITION_PRESETS.map(p => (
+          <Button key={p.id} size="sm" variant="ghost" onClick={() => onQuickAddPreset(p)}>
+            + {t(p.name)} ({p.protein}g P)
+          </Button>
+        ))}
+      </div>
+    </div>
+
+    {/* Custom Entry Form */}
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div className="small muted" style={{ marginBottom: 10, fontWeight: 600 }}>{t('Log meal or macros')}</div>
+      <div style={{ marginBottom: 10 }}>
+        <TextField value={mealName} placeholder={t('Meal name (optional, e.g. Post-workout meal)')} onChange={setMealName} />
+      </div>
+      <div className="row" style={{ gap: 8, marginBottom: 12 }}>
+        <div style={{ flex: 1 }}>
+          <label className="small muted" style={{ display: 'block', marginBottom: 4 }}>{t('Protein')}</label>
+          <NumberField value={protein} placeholder="g" onChange={setProtein} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label className="small muted" style={{ display: 'block', marginBottom: 4 }}>{t('Carbs')}</label>
+          <NumberField value={carbs} placeholder="g" onChange={setCarbs} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label className="small muted" style={{ display: 'block', marginBottom: 4 }}>{t('Fat')}</label>
+          <NumberField value={fat} placeholder="g" onChange={setFat} />
+        </div>
+        <div style={{ flex: 1.2 }}>
+          <label className="small muted" style={{ display: 'block', marginBottom: 4 }}>{t('Calories')}</label>
+          <NumberField value={cal} placeholder="kcal" onChange={setCal} />
+        </div>
+      </div>
+      <Button variant="primary" onClick={onAddMeal}>{t('Add meal / macros')}</Button>
+    </div>
+
+    {/* Today's Meals */}
+    {todayData.meals.length > 0 && (
+      <div className="card" style={{ marginBottom: 14 }}>
+        <div className="small muted" style={{ marginBottom: 8, fontWeight: 600 }}>{t('Logged items today')}</div>
+        {todayData.meals.map(m => (
+          <div key={m.id} className="row between" style={{ padding: '7px 0', borderBottom: '1px solid var(--sep)' }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>{m.name}</div>
+              <div className="small muted">{m.cal} kcal · {m.protein}g P · {m.carbs}g C · {m.fat}g F</div>
+            </div>
+            <Button size="sm" variant="ghost" icon="trash" onClick={() => onDeleteMeal(m.id)} />
+          </div>
+        ))}
+      </div>
+    )}
+
+    {/* 7-Day History */}
+    <h4 className="sec" style={{ marginTop: 14, marginBottom: 8 }}>{t('Past 7 days intake')}</h4>
+    <div className="card" style={{ padding: '12px 14px' }}>
+      <div className="row between" style={{ alignItems: 'flex-end', height: 75, gap: 8 }}>
+        {history.map(h => {
+          const pct = Math.min(100, Math.round((h.cal / (h.calTarget || 2400)) * 100))
+          return (
+            <div key={h.iso} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%' }}>
+              <div style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                <div
+                  style={{
+                    width: '65%',
+                    height: `${pct}%`,
+                    minHeight: h.cal > 0 ? 4 : 0,
+                    background: h.cal > 0 ? 'var(--acc)' : 'var(--track)',
+                    borderRadius: 4,
+                  }}
+                />
+              </div>
+              <span className="small muted" style={{ fontSize: 10, marginTop: 4 }}>
+                {h.cal > 0 ? `${h.cal}` : '—'}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  </>
+}
+export const nutritionSheet = () => ui().openSheet(close => <NutritionSheet close={close} />)
+export const macroSheet = nutritionSheet
+
+/* ============================ daily steps & activity ============================ */
+function StepsSheet({ close }) {
+  const st = useStore(s => s.S)
+  const today = todayISO()
+  const todayData = getStepsForDay(st, today)
+  const target = st.stepTarget || DEFAULT_STEP_TARGET
+  const prog = stepProgress(todayData.steps, target)
+
+  const [stepsInput, setStepsInput] = useState(todayData.steps)
+
+  const onSaveSteps = val => {
+    const sVal = Math.max(0, Math.round(Number(val) || 0))
+    setStepsInput(sVal)
+    update(s => {
+      s.stepLog = setStepsForDay(s, today, sVal)
+    })
+  }
+
+  const onAddDelta = delta => {
+    update(s => {
+      s.stepLog = addSteps(s.stepLog, delta, today)
+    })
+    setStepsInput(prev => Math.max(0, prev + delta))
+    toast(t('Added {0} steps', fmtNum(delta)))
+  }
+
+  const history = recentStepHistory(st, 7)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 14 }}>
+      <h3 style={{ margin: 0 }}>{t('Daily Steps & Activity')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+
+    {/* Hero Card */}
+    <div className="card" style={{ marginBottom: 14, background: 'var(--surface-2)', border: prog.achieved ? '1px solid var(--green)' : undefined }}>
+      <div className="row between" style={{ marginBottom: 8 }}>
+        <div>
+          <div className="small muted" style={{ fontWeight: 600 }}>{t('Daily Movement (NEAT)')}</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--fg)' }}>
+            {fmtNum(todayData.steps)} <span style={{ fontSize: 15, fontWeight: 500, color: 'var(--muted)' }}>/ {fmtNum(target)}</span>
+          </div>
+        </div>
+        <span className="tag" style={{ background: prog.achieved ? 'rgba(34,197,94,0.15)' : 'rgba(59,130,246,0.15)', color: prog.achieved ? 'var(--green)' : 'var(--blue)', fontWeight: 600 }}>
+          {prog.pct}% {prog.achieved ? t('Goal achieved! 🎉') : t('{0} left', fmtNum(prog.remaining))}
+        </span>
+      </div>
+
+      {/* Progress Bar */}
+      <div style={{ width: '100%', height: 8, background: 'var(--track)', borderRadius: 4, overflow: 'hidden', marginBottom: 12 }}>
+        <div style={{ width: `${Math.min(100, prog.pct)}%`, height: '100%', background: prog.achieved ? 'var(--green)' : '#06b6d4', borderRadius: 4, transition: 'width 0.3s ease' }} />
+      </div>
+
+      <div className="row between" style={{ fontSize: 13, paddingTop: 8, borderTop: '1px solid var(--sep)' }}>
+        <span>{t('Distance')}: <b>{todayData.distanceKm} km</b></span>
+        <span>{t('Active Burn')}: <b>{todayData.activeKcal} kcal</b></span>
+      </div>
+    </div>
+
+    {/* Quick step adders */}
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div className="small muted" style={{ marginBottom: 10, fontWeight: 600 }}>{t('Quick step logging')}</div>
+      <div className="row" style={{ gap: 8 }}>
+        <Button size="sm" variant="ghost" onClick={() => onAddDelta(1000)}>+1,000</Button>
+        <Button size="sm" variant="ghost" onClick={() => onAddDelta(2500)}>+2,500</Button>
+        <Button size="sm" variant="ghost" onClick={() => onAddDelta(5000)}>+5,000</Button>
+      </div>
+    </div>
+
+    {/* Stepper adjustment */}
+    <div className="card" style={{ marginBottom: 14 }}>
+      <Stepper
+        label={t('Total steps today')}
+        unit={t('steps')}
+        value={stepsInput}
+        step={500}
+        min={0}
+        max={100000}
+        onChange={onSaveSteps}
+      />
+    </div>
+
+    {/* 7-Day History */}
+    <h4 className="sec" style={{ marginTop: 14, marginBottom: 8 }}>{t('Past 7 days steps')}</h4>
+    <div className="card" style={{ padding: '12px 14px' }}>
+      <div className="row between" style={{ alignItems: 'flex-end', height: 75, gap: 8 }}>
+        {history.map(h => {
+          const pct = Math.min(100, Math.round((h.steps / target) * 100))
+          return (
+            <div key={h.iso} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%' }}>
+              <div style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                <div
+                  style={{
+                    width: '65%',
+                    height: `${pct}%`,
+                    minHeight: h.steps > 0 ? 4 : 0,
+                    background: h.achieved ? 'var(--green)' : h.steps > 0 ? '#06b6d4' : 'var(--track)',
+                    borderRadius: 4,
+                  }}
+                />
+              </div>
+              <span className="small muted" style={{ fontSize: 10, marginTop: 4 }}>
+                {h.steps > 0 ? `${Math.round(h.steps / 1000)}k` : '—'}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+
+    <div style={{ height: 16 }} />
+    <Button variant="primary" onClick={close}>{t('Close')}</Button>
+  </>
+}
+export const stepsSheet = () => ui().openSheet(close => <StepsSheet close={close} />)
+export const activitySheet = stepsSheet
 
 
 /* ============================ import from another app ============================ */

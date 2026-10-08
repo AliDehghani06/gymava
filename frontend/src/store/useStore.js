@@ -176,6 +176,14 @@ export const DEF = {
   showReadinessCard: true,
   sleepTarget: 8,
   sleepLog: {},
+  // Athletic nutrition & daily macros (calories, protein, carbs, fat)
+  showNutritionCard: true,
+  macroTargets: { cal: 2400, protein: 160, carbs: 260, fat: 70 },
+  nutritionLog: {},
+  // Daily steps & active expenditure
+  showStepsCard: true,
+  stepTarget: 10000,
+  stepLog: {},
   // Whether Start opens the quick weigh-in first (sheets.jsx startFlow, issue #137). Off starts
   // the session straight away; weight can still be logged from Home/Stats. Defaults on; an
   // older profile without the key reads as on (`!== false`).
@@ -247,7 +255,7 @@ function loadState() {
 // weigh-ins and custom exercises. A custom exercise is all a new guest may have made — with its
 // photo or video, which the server counts as unreferenced until the state that names it lands —
 // so a profile created from such a copy takes it at once, like one holding a workout.
-const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length || (st.measurements || []).length || Object.keys(st.sleepLog || {}).length || (st.customEx || []).length)
+const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length || (st.measurements || []).length || Object.keys(st.sleepLog || {}).length || Object.keys(st.nutritionLog || {}).length || Object.keys(st.stepLog || {}).length || (st.customEx || []).length)
 
 // Decide whether a pulled account state may replace the local saved state. A local active workout
 // is deliberately carried forward: the server stores completed/saved state, while the in-progress

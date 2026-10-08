@@ -5,7 +5,7 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, l
 import { fmtNum, fmtDate, fmtDateRange, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { toJalaaliDate } from '../lib/jalali.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet, nutritionSheet, stepsSheet } from '../sheets.jsx'
 import {
   getWaterForDay, addWater, getWaterTarget, getWaterQuickStep,
   waterProgress, getHabitsList, getCompletedHabitsForDay,
@@ -15,6 +15,8 @@ import { latestMeasurement, circUnitOf, toCirc, calcLeanMass } from '../lib/meas
 import {
   getSleepForDay, calcReadinessScore, readinessStatus, DEFAULT_SLEEP_TARGET, QUALITY_LABELS
 } from '../lib/readiness.js'
+import { getNutritionForDay, calcMacroProgress, DEFAULT_MACROS, addQuickMacro } from '../lib/nutrition.js'
+import { getStepsForDay, stepProgress, DEFAULT_STEP_TARGET, addSteps } from '../lib/steps.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -357,6 +359,78 @@ export default function Home() {
                 </div>
               )
             })}
+          </div>
+        </div>
+      )
+    })()}
+
+    {/* Athletic Nutrition & Macros card */}
+    {S.showNutritionCard !== false && (() => {
+      const todayIsoStr = todayISO()
+      const data = getNutritionForDay(S, todayIsoStr)
+      const targets = S.macroTargets || DEFAULT_MACROS
+      const prog = calcMacroProgress(data, targets)
+      const onAddProtein = e => {
+        e.stopPropagation()
+        update(s => { s.nutritionLog = addQuickMacro(s.nutritionLog, { protein: 25, cal: 130, name: 'Protein Shake' }, todayIsoStr) })
+      }
+      return (
+        <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => nutritionSheet())}>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <div className="row" style={{ gap: 9 }}>
+              <span className="lrow-i" style={{ background: '#f59e0b' }}>
+                <Icon name="utensils" style={{ color: '#fff' }} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fg)' }}>{t('Nutrition & Macros')}</h2>
+                <div className="small muted">
+                  {data.cal} / {targets.cal} kcal · {data.protein}g / {targets.protein}g {t('Protein')}
+                </div>
+              </div>
+            </div>
+            <button className="water-quick-btn" onClick={onAddProtein}>
+              <Icon name="plus" style={{ fontSize: 13 }} />
+              <span>25g {t('Protein')}</span>
+            </button>
+          </div>
+          <div className="water-bar-track">
+            <div className="water-bar-fill" style={{ width: `${Math.min(100, prog.proteinPct)}%`, background: '#f59e0b' }} />
+          </div>
+        </div>
+      )
+    })()}
+
+    {/* Daily Steps & Activity card */}
+    {S.showStepsCard !== false && (() => {
+      const todayIsoStr = todayISO()
+      const data = getStepsForDay(S, todayIsoStr)
+      const target = S.stepTarget || DEFAULT_STEP_TARGET
+      const prog = stepProgress(data.steps, target)
+      const onAddQuickSteps = e => {
+        e.stopPropagation()
+        update(s => { s.stepLog = addSteps(s.stepLog, 1000, todayIsoStr) })
+      }
+      return (
+        <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => stepsSheet())}>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <div className="row" style={{ gap: 9 }}>
+              <span className="lrow-i" style={{ background: '#06b6d4' }}>
+                <Icon name="shoe" style={{ color: '#fff' }} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fg)' }}>{t('Daily Steps')}</h2>
+                <div className="small muted">
+                  {fmtNum(data.steps)} / {fmtNum(target)} · {data.distanceKm} km · {data.activeKcal} kcal
+                </div>
+              </div>
+            </div>
+            <button className="water-quick-btn" onClick={onAddQuickSteps}>
+              <Icon name="plus" style={{ fontSize: 13 }} />
+              <span>1k</span>
+            </button>
+          </div>
+          <div className="water-bar-track">
+            <div className="water-bar-fill" style={{ width: `${Math.min(100, prog.pct)}%`, background: prog.achieved ? 'var(--green)' : '#06b6d4' }} />
           </div>
         </div>
       )

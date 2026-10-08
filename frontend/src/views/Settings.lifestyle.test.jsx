@@ -11,6 +11,8 @@ const sheetMocks = vi.hoisted(() => ({
   waterSheet: vi.fn(),
   measurementsSheet: vi.fn(),
   sleepSheet: vi.fn(),
+  nutritionSheet: vi.fn(),
+  stepsSheet: vi.fn(),
 }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(),
@@ -24,6 +26,8 @@ vi.mock('../sheets.jsx', () => ({
   waterSheet: sheetMocks.waterSheet,
   measurementsSheet: sheetMocks.measurementsSheet,
   sleepSheet: sheetMocks.sleepSheet,
+  nutritionSheet: sheetMocks.nutritionSheet,
+  stepsSheet: sheetMocks.stepsSheet,
 }))
 
 const mocks = vi.hoisted(() => {
@@ -71,10 +75,16 @@ beforeEach(() => {
     showHabitsCard: true,
     showReadinessCard: true,
     sleepTarget: 8,
+    showNutritionCard: true,
+    macroTargets: { cal: 2400, protein: 160 },
+    showStepsCard: true,
+    stepTarget: 10000,
   }
   sheetMocks.habitsSheet.mockClear()
   sheetMocks.waterSheet.mockClear()
   sheetMocks.sleepSheet.mockClear()
+  sheetMocks.nutritionSheet.mockClear()
+  sheetMocks.stepsSheet.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -166,5 +176,38 @@ describe('Settings lifestyle and habits controls', () => {
     expect(sleepRow).toBeTruthy()
     act(() => sleepRow.click())
     expect(sheetMocks.sleepSheet).toHaveBeenCalled()
+  })
+
+  it('renders nutrition and steps settings and toggles them', () => {
+    renderSettings()
+    const text = host.textContent
+    expect(text).toContain('Athletic nutrition & macros')
+    expect(text).toContain('Daily calorie target')
+    expect(text).toContain('Daily protein target')
+    expect(text).toContain('Daily steps & movement')
+    expect(text).toContain('Daily step goal')
+
+    const nutrRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Athletic nutrition & macros'))
+    const nutrSwitch = nutrRow.querySelector('input[type="checkbox"]') || nutrRow.querySelector('[role="switch"]') || nutrRow.querySelector('button')
+    act(() => nutrSwitch.click())
+    expect(mocks.S.showNutritionCard).toBe(false)
+
+    const stepRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Daily steps & movement'))
+    const stepSwitch = stepRow.querySelector('input[type="checkbox"]') || stepRow.querySelector('[role="switch"]') || stepRow.querySelector('button')
+    act(() => stepSwitch.click())
+    expect(mocks.S.showStepsCard).toBe(false)
+  })
+
+  it('opens nutrition and steps sheets when clicked', () => {
+    renderSettings()
+    const nutrRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Manage nutrition & meals'))
+    expect(nutrRow).toBeTruthy()
+    act(() => nutrRow.click())
+    expect(sheetMocks.nutritionSheet).toHaveBeenCalled()
+
+    const stepRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Step activity details'))
+    expect(stepRow).toBeTruthy()
+    act(() => stepRow.click())
+    expect(sheetMocks.stepsSheet).toHaveBeenCalled()
   })
 })

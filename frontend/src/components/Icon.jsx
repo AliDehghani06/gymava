@@ -129,6 +129,8 @@ const P = {
   camera: <><path d="M3.6 8.8a2 2 0 0 1 2-2h1.9l1.3-2.1h6.4l1.3 2.1h1.9a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2Z" /><circle cx="12" cy="12.8" r="3.3" /></>,
   image: <><rect x="3.6" y="4.8" width="16.8" height="14.4" rx="2.6" /><circle cx="8.6" cy="9.6" r="1.7" /><path d="m4.4 17.4 4.8-4.6 3.3 3 3-2.6 4.1 4" /></>,
   warning: <><path d="M12 3.4 21.2 19.4H2.8Z" /><path d="M12 9.6v4.4" /><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none" /></>,
+  utensils: <><path d="M5.5 3.5v7a1.5 1.5 0 0 0 1.5 1.5v8.5M7 3.5v7M8.5 3.5v7a1.5 1.5 0 0 1-1.5 1.5" /><path d="M16 3.5v17M14 3.5h2.5a2.5 2.5 0 0 1 2.5 2.5v5H14Z" /></>,
+  shoe: <path d="M3.5 16.5h17M3.5 16.5l1.8-6.2a2 2 0 0 1 1.9-1.4h4.4l2.2 2.8h3.8a2 2 0 0 1 1.9 1.4l1 3.4M4.5 16.5v2a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-2" />,
 }
 
 // A few keys are aliases so call sites can say what they mean.
@@ -144,6 +146,11 @@ P.measurement = P.ruler
 P.measure = P.ruler
 P.sleep = P.moon
 P.readiness = P.bolt
+P.utensils = P.utensils
+P.nutrition = P.utensils
+P.food = P.utensils
+P.steps = P.shoe
+P.activity = P.figureRun
 
 export const ICON_NAMES = Object.keys(P)
 

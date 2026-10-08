@@ -24,7 +24,7 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet, nutritionSheet, stepsSheet } from '../sheets.jsx'
 import { circUnitOf } from '../lib/measurements.js'
 import Icon from '../components/Icon.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
@@ -479,6 +479,70 @@ export default function Settings() {
           <Row icon="readiness" iconTint="var(--gold)" title={t('Sleep & recovery details')} accessory="chevron"
             subtitle={t('Log sleep hours, morning readiness and resting heart rate.')}
             onClick={() => sleepSheet()} />
+        </>
+      )}
+      {/* Athletic nutrition & macros on Home */}
+      <Row icon="utensils" iconTint="#f59e0b" title={t('Athletic nutrition & macros')}
+        subtitle={t('Track daily calories, protein targets and macronutrients.')}>
+        <Switch checked={S.showNutritionCard !== false} onChange={v => update(s => { s.showNutritionCard = v })} />
+      </Row>
+      {S.showNutritionCard !== false && (
+        <>
+          <Row icon="flame" iconTint="#f59e0b" title={t('Daily calorie target')}
+            subtitle={t('Target energy intake for maintenance, cut, or bulk.')}>
+            <Stepper
+              value={S.macroTargets?.cal || 2400}
+              min={1000}
+              max={6000}
+              step={50}
+              unit="kcal"
+              decimal={false}
+              onChange={v => update(s => {
+                s.macroTargets = { ...(s.macroTargets || {}), cal: v }
+              })}
+            />
+          </Row>
+          <Row icon="dumbbell" iconTint="#818cf8" title={t('Daily protein target')}
+            subtitle={t('Recommended protein for muscle hypertrophy and recovery.')}>
+            <Stepper
+              value={S.macroTargets?.protein || 160}
+              min={40}
+              max={400}
+              step={5}
+              unit="g"
+              decimal={false}
+              onChange={v => update(s => {
+                s.macroTargets = { ...(s.macroTargets || {}), protein: v }
+              })}
+            />
+          </Row>
+          <Row icon="utensils" iconTint="#f59e0b" title={t('Manage nutrition & meals')} accessory="chevron"
+            subtitle={t('Log meals, view macro split and 7-day intake history.')}
+            onClick={() => nutritionSheet()} />
+        </>
+      )}
+      {/* Daily steps & movement on Home */}
+      <Row icon="shoe" iconTint="#06b6d4" title={t('Daily steps & movement')}
+        subtitle={t('Track daily steps, active burn and walking distance on Home.')}>
+        <Switch checked={S.showStepsCard !== false} onChange={v => update(s => { s.showStepsCard = v })} />
+      </Row>
+      {S.showStepsCard !== false && (
+        <>
+          <Row icon="target" iconTint="#06b6d4" title={t('Daily step goal')}
+            subtitle={t('Target steps per day for active recovery and cardiovascular health.')}>
+            <Stepper
+              value={S.stepTarget || 10000}
+              min={1000}
+              max={40000}
+              step={500}
+              unit="steps"
+              decimal={false}
+              onChange={v => update(s => { s.stepTarget = v })}
+            />
+          </Row>
+          <Row icon="shoe" iconTint="#06b6d4" title={t('Step activity details')} accessory="chevron"
+            subtitle={t('View 7-day step trends, distance and active calories.')}
+            onClick={() => stepsSheet()} />
         </>
       )}
     </Section>
