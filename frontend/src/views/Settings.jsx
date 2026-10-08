@@ -24,7 +24,8 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet } from '../sheets.jsx'
+import { circUnitOf } from '../lib/measurements.js'
 import Icon from '../components/Icon.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
@@ -377,6 +378,12 @@ export default function Settings() {
           options={[{ value: 1, label: t('0.5') }, { value: 2, label: t('0.25') }]}
           value={S.wdec === 2 ? 2 : 1} onChange={v => update(s => { s.wdec = v })} />
       </Row>
+      {/* Circumference measurement unit */}
+      <Row icon="ruler" iconTint="var(--teal)" title={t('Measurement unit')}>
+        <Segmented className="seg-inline"
+          options={[{ value: 'cm', label: 'cm' }, { value: 'in', label: 'in' }]}
+          value={circUnitOf(S)} onChange={v => update(s => { s.circUnit = v })} />
+      </Row>
       {/* Calendar type: Gregorian or Solar Hijri (Shamsi / Jalali) */}
       <Row icon="calendar" iconTint="var(--orange)" title={t('Calendar')}>
         <Segmented className="seg-inline"
@@ -417,6 +424,10 @@ export default function Settings() {
         subtitle={t('Show the body weight card on Home.')}>
         <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
       </Row>
+      {/* Body measurements and composition details */}
+      <Row icon="ruler" iconTint="var(--acc)" title={t('Body measurements & composition')} accessory="chevron"
+        subtitle={t('Track circumferences (waist, arms, chest) and body fat % with US Navy formula.')}
+        onClick={() => measurementsSheet()} />
       {/* Water hydration tracker on Home */}
       <Row icon="water" iconTint="#00b4d8" title={t('Water hydration')}
         subtitle={t('Track daily water intake and hydration on Home.')}>

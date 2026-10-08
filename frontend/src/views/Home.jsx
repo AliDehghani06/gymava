@@ -5,12 +5,13 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, l
 import { fmtNum, fmtDate, fmtDateRange, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { toJalaaliDate } from '../lib/jalali.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet, measurementsSheet } from '../sheets.jsx'
 import {
   getWaterForDay, addWater, getWaterTarget, getWaterQuickStep,
   waterProgress, getHabitsList, getCompletedHabitsForDay,
   toggleHabitDay, habitsProgress
 } from '../lib/lifestyle.js'
+import { latestMeasurement, circUnitOf, toCirc, calcLeanMass } from '../lib/measurements.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -68,6 +69,9 @@ export default function Home() {
   // Days scheduled, not routines — a combined day counts as 1, matching wThisWeek (one w).
   const plannedPerWeek = Object.values(S.week).filter(ids => ids?.length).length
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
+  const latestMeas = latestMeasurement(S)
+  const circUnit = circUnitOf(S)
+  const leanInfo = bw && latestMeas?.fat ? calcLeanMass(bw.w, latestMeas.fat) : null
 
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
@@ -154,13 +158,14 @@ export default function Home() {
     {S.showWeightCard !== false && <div className="card">
       <div className="row between bw-head" style={{ marginBottom: 6 }}>
         <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 6 }}>
+          <Button size="sm" icon="ruler" onClick={measurementsSheet}>{t('Metrics')}</Button>
           <Button size="sm" icon="target" style={S.targetW ? { color: 'var(--yellow)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
           <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
         </div>
       </div>
       {bw ? <>
-        <div className="row" style={{ gap: 8, alignItems: 'baseline' }}>
+        <div className="row" style={{ gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
           <div className="big">{fmtNum(bw.w)} <span className="muted" style={{ fontSize: '1rem' }}>{S.unit}</span></div>
           {/* only when it actually moved — an unchanged weight used to read as "− 0" */}
           {!!delta && (
@@ -169,8 +174,40 @@ export default function Home() {
               {fmtNum(Math.abs(delta))}
             </span>
           )}
+          {latestMeas?.fat != null && (
+            <span className="tag" style={{ background: 'color-mix(in srgb, var(--yellow) 15%, transparent)', color: 'var(--yellow)', fontWeight: 600 }}>
+              {latestMeas.fat}% {t('Fat')}
+            </span>
+          )}
+          {leanInfo && (
+            <span className="small muted" style={{ whiteSpace: 'nowrap' }}>
+              · {fmtNum(leanInfo.lean)} {S.unit} {t('Lean')}
+            </span>
+          )}
           <span className="dim small" style={{ marginInlineStart: 'auto' }}>{fmtDate(bw.d, true)}</span>
         </div>
+        {latestMeas && (latestMeas.waist != null || latestMeas.arms != null || latestMeas.chest != null) && (
+          <div className="row" style={{ gap: 6, marginTop: 6, flexWrap: 'wrap', fontSize: 13 }}>
+            {latestMeas.waist != null && (
+              <span className="chip" style={{ fontSize: 12, padding: '3px 8px' }} onClick={measurementsSheet}>
+                <Icon name="abs" style={{ fontSize: 12, marginInlineEnd: 4, color: 'var(--acc)' }} />
+                {t('Waist')}: {toCirc(latestMeas.waist, circUnit)} {circUnit}
+              </span>
+            )}
+            {latestMeas.arms != null && (
+              <span className="chip" style={{ fontSize: 12, padding: '3px 8px' }} onClick={measurementsSheet}>
+                <Icon name="arm" style={{ fontSize: 12, marginInlineEnd: 4, color: 'var(--acc)' }} />
+                {t('Arms')}: {toCirc(latestMeas.arms, circUnit)} {circUnit}
+              </span>
+            )}
+            {latestMeas.chest != null && (
+              <span className="chip" style={{ fontSize: 12, padding: '3px 8px' }} onClick={measurementsSheet}>
+                <Icon name="figureStrength" style={{ fontSize: 12, marginInlineEnd: 4, color: 'var(--acc)' }} />
+                {t('Chest')}: {toCirc(latestMeas.chest, circUnit)} {circUnit}
+              </span>
+            )}
+          </div>
+        )}
         {S.targetW && (
           <div className="small row" style={{ color: 'var(--yellow)', marginTop: 4, gap: 5 }}>
             <Icon name="target" style={{ fontSize: 13 }} />
@@ -179,7 +216,8 @@ export default function Home() {
         )}
         <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} /></div>
         {/* every weigh-in, week by week with its average (Discord 'Weight') */}
-        <div className="row" style={{ justifyContent: 'flex-end', marginTop: 4 }}>
+        <div className="row between" style={{ marginTop: 6 }}>
+          <Button size="sm" variant="ghost" icon="ruler" onClick={measurementsSheet}>{t('Body metrics')}</Button>
           <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
         </div>
       </> : <div className="muted small">{S.weighIn === false

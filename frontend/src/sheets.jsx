@@ -16,6 +16,12 @@ import {
   waterProgress, recentWaterHistory, getHabitsList, getCompletedHabitsForDay,
   toggleHabitDay, habitsProgress, habitStreak
 } from './lib/lifestyle.js'
+import {
+  MEASUREMENT_PARTS, circUnitOf, toCirc, fromCirc,
+  calcNavyBodyFat, calcLeanMass, latestMeasurement,
+  getMeasurementForDay, upsertMeasurement, removeMeasurement,
+  getMetricChartPoints
+} from './lib/measurements.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -276,9 +282,12 @@ function BwSheet({ required, onDone, close }) {
       <div className="list" style={{ gap: 0 }}>
         {recent.map(b => <WeighInRow key={b.d} b={b} unit={unit} />)}
       </div>
-      {st.bodyweight.length > recent.length && <div className="row" style={{ justifyContent: 'flex-end', marginTop: 6 }}>
-        <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
-      </div>}
+      <div className="row between" style={{ marginTop: 8 }}>
+        <Button size="sm" variant="ghost" icon="ruler" onClick={() => { close(); measurementsSheet() }}>{t('Body measurements')}</Button>
+        {st.bodyweight.length > recent.length && (
+          <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={weighInsSheet}>{t('All weigh-ins')}</Button>
+        )}
+      </div>
     </>}
   </>
 }
@@ -345,6 +354,344 @@ function WeighIns() {
   </>
 }
 export const weighInsSheet = () => ui().openSheet(close => <WeighIns close={close} />)
+
+/* ============================ body composition & measurements ============================ */
+function MeasurementsSheet({ close }) {
+  const st = useStore(s => s.S)
+  const circUnit = circUnitOf(st)
+  const today = todayISO()
+  const todayEntry = getMeasurementForDay(st, today) || latestMeasurement(st) || {}
+  const bw = lastBW(st)
+
+  const [tab, setTab] = useState('log')
+
+  // Form state
+  const [fat, setFat] = useState(todayEntry.fat ?? '')
+  const [parts, setParts] = useState(() => {
+    const init = {}
+    MEASUREMENT_PARTS.forEach(p => {
+      init[p.id] = todayEntry[p.id] != null ? toCirc(todayEntry[p.id], circUnit) : ''
+    })
+    return init
+  })
+
+  // Navy Calc state
+  const [navyGender, setNavyGender] = useState(st.userGender || 'male')
+  const [navyHeight, setNavyHeight] = useState(st.userHeight ? toCirc(st.userHeight, circUnit) : (circUnit === 'in' ? 70 : 178))
+  const [navyNeck, setNavyNeck] = useState(parts.neck || (circUnit === 'in' ? 15 : 38))
+  const [navyWaist, setNavyWaist] = useState(parts.waist || (circUnit === 'in' ? 33 : 84))
+  const [navyHips, setNavyHips] = useState(parts.hips || (circUnit === 'in' ? 38 : 96))
+
+  // Trends state
+  const [trendMetric, setTrendMetric] = useState('fat')
+
+  // Live Lean Mass / Fat Mass calculation
+  const leanInfo = bw && Number(fat) > 0 ? calcLeanMass(bw.w, Number(fat)) : null
+
+  const handlePartChange = (id, val) => {
+    setParts(prev => ({ ...prev, [id]: val }))
+  }
+
+  const saveLog = () => {
+    const data = {}
+    if (fat !== '' && Number(fat) > 0) data.fat = Math.round(Number(fat) * 10) / 10
+    MEASUREMENT_PARTS.forEach(p => {
+      const v = parts[p.id]
+      if (v !== '' && Number(v) > 0) {
+        data[p.id] = fromCirc(Number(v), circUnit)
+      }
+    })
+    if (Object.keys(data).length === 0) {
+      toast(t('Enter at least one measurement or body fat %'))
+      return
+    }
+    update(s => {
+      s.measurements = upsertMeasurement(s.measurements, today, data)
+    })
+    toast(t('Measurements saved'))
+    close()
+  }
+
+  // Navy calculated Body Fat
+  const navyHeightCm = fromCirc(Number(navyHeight), circUnit)
+  const navyNeckCm = fromCirc(Number(navyNeck), circUnit)
+  const navyWaistCm = fromCirc(Number(navyWaist), circUnit)
+  const navyHipsCm = fromCirc(Number(navyHips), circUnit)
+
+  const calcBfResult = calcNavyBodyFat({
+    gender: navyGender,
+    height: navyHeightCm,
+    neck: navyNeckCm,
+    waist: navyWaistCm,
+    hips: navyHipsCm,
+  })
+
+  const applyNavyToLog = () => {
+    if (calcBfResult == null) return
+    setFat(calcBfResult)
+    if (navyWaist) setParts(prev => ({ ...prev, waist: navyWaist }))
+    if (navyNeck) setParts(prev => ({ ...prev, neck: navyNeck }))
+    if (navyGender === 'female' && navyHips) setParts(prev => ({ ...prev, hips: navyHips }))
+    update(s => {
+      s.userGender = navyGender
+      s.userHeight = Math.round(navyHeightCm * 10) / 10
+    })
+    setTab('log')
+    toast(t('Body fat applied ({0}%)', calcBfResult))
+  }
+
+  const historyList = [...(st.measurements || [])].reverse()
+
+  const delEntry = d => {
+    confirmSheet({
+      title: t('Delete measurement?'),
+      message: fmtDate(d, true),
+      confirmText: t('Delete'),
+      danger: true,
+      onConfirm: () => {
+        update(s => {
+          s.measurements = removeMeasurement(s.measurements, d)
+        })
+      }
+    })
+  }
+
+  const trendPoints = getMetricChartPoints(st, trendMetric, circUnit)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 12 }}>
+      <h3 style={{ margin: 0 }}>{t('Body Measurements')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+
+    <Segmented
+      className="seg-inline"
+      options={[
+        { value: 'log', label: t('Log') },
+        { value: 'trends', label: t('Trends') },
+        { value: 'navy', label: t('Navy Calc') },
+      ]}
+      value={tab}
+      onChange={setTab}
+    />
+
+    <div style={{ height: 14 }} />
+
+    {tab === 'log' && (
+      <>
+        {leanInfo && (
+          <div className="card" style={{ marginBottom: 14, background: 'var(--card)' }}>
+            <div className="row between" style={{ marginBottom: 6 }}>
+              <span className="small muted">{t('Body composition')}</span>
+              <span className="small" style={{ fontWeight: 600 }}>{fmtNum(bw.w)} {st.unit}</span>
+            </div>
+            <div className="row between" style={{ fontSize: 13, marginBottom: 8 }}>
+              <span style={{ color: 'var(--green)' }}>
+                {t('Lean mass')}: <b>{fmtNum(leanInfo.lean)} {st.unit}</b>
+              </span>
+              <span style={{ color: 'var(--yellow)' }}>
+                {t('Fat mass')}: <b>{fmtNum(leanInfo.fat)} {st.unit}</b> ({fat}%)
+              </span>
+            </div>
+            <div className="composition-bar-track">
+              <div
+                className="composition-bar-lean"
+                style={{ width: `${Math.max(5, 100 - Number(fat))}%` }}
+              />
+              <div
+                className="composition-bar-fat"
+                style={{ width: `${Math.min(95, Number(fat))}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="card" style={{ marginBottom: 14 }}>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <label className="small" style={{ fontWeight: 600 }}>{t('Body Fat (%)')}</label>
+            <button
+              className="chip"
+              style={{ fontSize: 11, padding: '2px 8px' }}
+              onClick={() => setTab('navy')}
+            >
+              <Icon name="sparkles" style={{ fontSize: 12, marginInlineEnd: 4 }} />
+              {t('Navy formula')}
+            </button>
+          </div>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <NumberField
+              fit
+              value={fat}
+              placeholder="e.g. 15.0"
+              onChange={setFat}
+            />
+            <span className="muted">%</span>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: 16 }}>
+          <div className="small muted" style={{ marginBottom: 8 }}>
+            {t('Circumferences ({0})', circUnit)}
+          </div>
+          <div className="measurements-grid">
+            {MEASUREMENT_PARTS.map(p => (
+              <div key={p.id} className="measurement-part-card">
+                <div className="row" style={{ gap: 6, marginBottom: 4 }}>
+                  <Icon name={p.icon || 'ruler'} style={{ fontSize: 14, color: 'var(--acc)' }} />
+                  <span style={{ fontSize: 13, fontWeight: 500 }}>{t(p.label)}</span>
+                </div>
+                <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+                  <NumberField
+                    fit
+                    value={parts[p.id]}
+                    placeholder="—"
+                    onChange={v => handlePartChange(p.id, v)}
+                  />
+                  <span className="small muted">{circUnit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Button variant="primary" onClick={saveLog}>
+          {t('Save measurements')}
+        </Button>
+      </>
+    )}
+
+    {tab === 'trends' && (
+      <>
+        <div className="row" style={{ gap: 6, overflowX: 'auto', paddingBottom: 6, marginBottom: 10 }}>
+          <button
+            className={'chip' + (trendMetric === 'fat' ? ' active' : '')}
+            onClick={() => setTrendMetric('fat')}
+          >
+            {t('Body Fat %')}
+          </button>
+          {MEASUREMENT_PARTS.map(p => (
+            <button
+              key={p.id}
+              className={'chip' + (trendMetric === p.id ? ' active' : '')}
+              onClick={() => setTrendMetric(p.id)}
+            >
+              {t(p.label)}
+            </button>
+          ))}
+        </div>
+
+        {trendPoints.length > 0 ? (
+          <div className="chart" style={{ marginBottom: 16 }}>
+            <LineChart points={trendPoints} h={140} unit={trendMetric === 'fat' ? '%' : circUnit} />
+          </div>
+        ) : (
+          <div className="empty" style={{ margin: '20px 0' }}>
+            <div className="ico"><Icon name="ruler" /></div>
+            {t('No data recorded for {0} yet', trendMetric === 'fat' ? t('Body Fat %') : t(MEASUREMENT_PARTS.find(p => p.id === trendMetric)?.label || ''))}
+          </div>
+        )}
+
+        <h4 className="sec" style={{ marginTop: 12 }}>{t('History')}</h4>
+        {historyList.length === 0 ? (
+          <div className="muted small">{t('No measurements logged yet.')}</div>
+        ) : (
+          <div className="list" style={{ gap: 0 }}>
+            {historyList.map(m => (
+              <div key={m.d} className="row between" style={{ padding: '10px 2px', borderBottom: '1px solid var(--sep)' }}>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{fmtDate(m.d, true)}</div>
+                  <div className="small muted row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
+                    {m.fat != null && <span>{t('Fat')}: {m.fat}%</span>}
+                    {MEASUREMENT_PARTS.map(p => m[p.id] != null ? (
+                      <span key={p.id}>{t(p.label)}: {toCirc(m[p.id], circUnit)} {circUnit}</span>
+                    ) : null)}
+                  </div>
+                </div>
+                <button
+                  className="iconbtn"
+                  style={{ width: 32, height: 32, borderRadius: 8, fontSize: 14, color: 'var(--red)' }}
+                  onClick={() => delEntry(m.d)}
+                  aria-label={t('Delete measurement')}
+                >
+                  <Icon name="trash" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </>
+    )}
+
+    {tab === 'navy' && (
+      <>
+        <div className="small muted" style={{ marginBottom: 12, lineHeight: 1.4 }}>
+          {t('The US Navy tape-measure formula estimates body fat percentage with high accuracy using basic circumference measurements.')}
+        </div>
+
+        <div className="card" style={{ marginBottom: 14 }}>
+          <Row icon="person" iconTint="var(--teal)" title={t('Gender')}>
+            <Segmented
+              className="seg-inline"
+              options={[
+                { value: 'male', label: t('Male') },
+                { value: 'female', label: t('Female') },
+              ]}
+              value={navyGender}
+              onChange={setNavyGender}
+            />
+          </Row>
+
+          <Row icon="ruler" iconTint="var(--blue)" title={t('Height')}>
+            <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+              <NumberField fit value={navyHeight} onChange={setNavyHeight} />
+              <span className="small muted">{circUnit}</span>
+            </div>
+          </Row>
+
+          <Row icon="person" iconTint="var(--orange)" title={t('Neck circumference')}>
+            <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+              <NumberField fit value={navyNeck} onChange={setNavyNeck} />
+              <span className="small muted">{circUnit}</span>
+            </div>
+          </Row>
+
+          <Row icon="abs" iconTint="var(--purple)" title={t('Waist circumference')}>
+            <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+              <NumberField fit value={navyWaist} onChange={setNavyWaist} />
+              <span className="small muted">{circUnit}</span>
+            </div>
+          </Row>
+
+          {navyGender === 'female' && (
+            <Row icon="abs" iconTint="var(--teal)" title={t('Hips circumference')}>
+              <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+                <NumberField fit value={navyHips} onChange={setNavyHips} />
+                <span className="small muted">{circUnit}</span>
+              </div>
+            </Row>
+          )}
+        </div>
+
+        {calcBfResult != null ? (
+          <div className="card" style={{ textAlign: 'center', marginBottom: 14, background: 'color-mix(in srgb, var(--teal) 10%, var(--card))' }}>
+            <div className="small muted">{t('Estimated body fat')}</div>
+            <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--teal)', margin: '4px 0' }}>
+              {calcBfResult}%
+            </div>
+            <Button variant="primary" size="sm" onClick={applyNavyToLog}>
+              {t('Apply to today’s log')}
+            </Button>
+          </div>
+        ) : (
+          <div className="muted small" style={{ textAlign: 'center', marginBottom: 14 }}>
+            {t('Enter your height, neck, and waist measurements to calculate.')}
+          </div>
+        )}
+      </>
+    )}
+  </>
+}
+export const measurementsSheet = () => ui().openSheet(close => <MeasurementsSheet close={close} />)
 
 /* ============================ hydration ============================ */
 function WaterSheet({ close }) {

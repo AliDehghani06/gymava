@@ -9,7 +9,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
-  waterSheet: vi.fn(), habitsSheet: vi.fn(),
+  waterSheet: vi.fn(), habitsSheet: vi.fn(), measurementsSheet: vi.fn(), weighInsSheet: vi.fn(),
 }))
 
 let host, root
@@ -83,5 +83,47 @@ describe('Home lifestyle & athletic habits cards', () => {
     const state = useStore.getState().S
     const dayHabits = Object.values(state.habitsLog || {})[0] || []
     expect(dayHabits.length).toBe(1)
+  })
+
+  it('shows body composition tag and circumference chips when measurements exist', () => {
+    useStore.setState(s => ({
+      S: {
+        ...s.S,
+        routines: [],
+        workouts: [],
+        bodyweight: [{ d: '2026-10-08', w: 80 }],
+        dayPlan: {},
+        week: {},
+        active: null,
+        measurements: [{ d: '2026-10-08', fat: 15, waist: 82, arms: 38 }],
+      },
+      user: null,
+    }))
+    act(() => root.render(<Home />))
+    const text = host.textContent
+    expect(text).toContain('15% Fat')
+    expect(text).toContain('Waist: 82 cm')
+    expect(text).toContain('Arms: 38 cm')
+  })
+
+  it('opens measurements sheet when Metrics button is clicked', async () => {
+    const { measurementsSheet } = await import('../sheets.jsx')
+    useStore.setState(s => ({
+      S: {
+        ...s.S,
+        routines: [],
+        workouts: [],
+        bodyweight: [{ d: '2026-10-08', w: 80 }],
+        dayPlan: {},
+        week: {},
+        active: null,
+      },
+      user: null,
+    }))
+    act(() => root.render(<Home />))
+    const metricsBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Metrics'))
+    expect(metricsBtn).toBeTruthy()
+    act(() => metricsBtn.click())
+    expect(measurementsSheet).toHaveBeenCalled()
   })
 })

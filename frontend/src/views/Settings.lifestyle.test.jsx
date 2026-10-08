@@ -9,6 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const sheetMocks = vi.hoisted(() => ({
   habitsSheet: vi.fn(),
   waterSheet: vi.fn(),
+  measurementsSheet: vi.fn(),
 }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock('../sheets.jsx', () => ({
   menuSheet: vi.fn(),
   habitsSheet: sheetMocks.habitsSheet,
   waterSheet: sheetMocks.waterSheet,
+  measurementsSheet: sheetMocks.measurementsSheet,
 }))
 
 const mocks = vi.hoisted(() => {
@@ -116,5 +118,23 @@ describe('Settings lifestyle and habits controls', () => {
     expect(manageRow).toBeTruthy()
     act(() => manageRow.click())
     expect(sheetMocks.habitsSheet).toHaveBeenCalled()
+  })
+
+  it('renders body measurements settings row and opens sheet on click', () => {
+    renderSettings()
+    const measRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Body measurements & composition'))
+    expect(measRow).toBeTruthy()
+    act(() => measRow.click())
+    expect(sheetMocks.measurementsSheet).toHaveBeenCalled()
+  })
+
+  it('changes circumference measurement unit from cm to in', () => {
+    renderSettings()
+    const unitRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Measurement unit'))
+    expect(unitRow).toBeTruthy()
+    const inBtn = [...unitRow.querySelectorAll('button')].find(b => b.textContent === 'in')
+    expect(inBtn).toBeTruthy()
+    act(() => inBtn.click())
+    expect(mocks.S.circUnit).toBe('in')
   })
 })

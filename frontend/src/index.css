@@ -1644,6 +1644,26 @@ body.chips-dragging *{cursor:inherit}
   background:var(--green);border-color:var(--green);color:#fff;
 }
 
+.composition-bar-track{
+  height:10px;border-radius:99px;background:color-mix(in srgb,var(--surface-3) 80%,transparent);
+  display:flex;overflow:hidden;margin:6px 0 2px;
+}
+.composition-bar-lean{
+  height:100%;background:linear-gradient(90deg, #10b981, #059669);
+  transition:width 0.35s ease;
+}
+.composition-bar-fat{
+  height:100%;background:linear-gradient(90deg, #f59e0b, #d97706);
+  transition:width 0.35s ease;
+}
+.measurements-grid{
+  display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;
+}
+.measurement-part-card{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;
+}
+
 
 /* --------------------------------------------------- desktop (≥1000px) --- */
 .cols{display:block}

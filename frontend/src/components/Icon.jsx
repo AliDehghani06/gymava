@@ -31,6 +31,7 @@ const P = {
   water: <path d="M12 2.6c-1.1 1.4-6.4 8.2-6.4 12.4a6.4 6.4 0 0 0 12.8 0c0-4.2-5.3-11-6.4-12.4Z" />,
   cup: <><path d="M6 4h12l-1.8 14.2a2 2 0 0 1-2 1.8H9.8a2 2 0 0 1-2-1.8Z" /><path d="M7.4 9.5h9.2" /></>,
   pill: <><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="5.8" transform="rotate(-45 12 12)" /><line x1="7.9" y1="7.9" x2="16.1" y2="16.1" /></>,
+  ruler: <><rect x="3.4" y="7.2" width="17.2" height="9.6" rx="2.2" /><path d="M7.4 7.2v3.6M11.4 7.2v2M15.4 7.2v3.6" /></>,
   flame: <path d="M12 20.4c3.2 0 5.4-2.1 5.4-5.1 0-3.9-3.4-5.6-2.6-9.8-2.5.8-4 2.9-4 5.1 0 1-.5 1.6-1.2 1.6-.8 0-1.2-.7-1.2-1.8-1.1 1.2-1.8 2.9-1.8 4.9 0 3 2.2 5.1 5.4 5.1Z" />,
   timer: <><circle cx="12" cy="13.4" r="7.2" /><path d="M12 9.6v3.8h2.8M9.6 3.4h4.8" /></>,
   clock: <><circle cx="12" cy="12" r="8.2" /><path d="M12 7.4V12l3.1 1.9" /></>,
@@ -139,6 +140,8 @@ P.streak = P.flame
 P.done = P.check
 P.hydration = P.water
 P.supplement = P.pill
+P.measurement = P.ruler
+P.measure = P.ruler
 
 export const ICON_NAMES = Object.keys(P)
 
