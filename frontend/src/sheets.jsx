@@ -3,6 +3,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, smOf, searchExercises, exOr, isAssisted, betterWeight, beatsWeight } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile } from './lib/equipment.js'
+import EquipmentPicker from './components/EquipmentPicker.jsx'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, setsDone, setsDoneActive, setUnitsTotal, lastBW, supersetUnits, sessionSections, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, defaultBarWeight, hasBarOverride, isNoBar } from './lib/bar.js'
@@ -2429,43 +2430,38 @@ export function swapActiveWorkoutExercise(index) {
 // Create or edit one profile ("Home", "Gym", ...): a name plus a checklist of what you have.
 function EquipmentProfileSheet({ profile, close }) {
   const update = useStore(s => s.update)
-  const nameRef = useRef(null)
-  const [checked, setChecked] = useState(new Set(profile?.equipment || []))
-  const toggle = k => setChecked(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
-  const save = () => {
-    const name = (nameRef.current.value || '').trim()
-    if (!name) { return }
+  const onSave = ({ name, type, icon, equipment }) => {
     update(s => {
       s.equipProfiles = s.equipProfiles || []
-      const equipment = [...checked]
       if (profile) {
         const p = s.equipProfiles.find(x => x.id === profile.id)
-        if (p) { p.name = name; p.equipment = equipment }
+        if (p) {
+          p.name = name
+          p.type = type
+          p.icon = icon
+          p.equipment = equipment
+          p._ts = Date.now()
+        }
       } else {
-        const p = newProfile(name); p.equipment = equipment
+        const p = newProfile(name, type, equipment, icon)
         s.equipProfiles.push(p)
         if (!s.activeEquipId) s.activeEquipId = p.id
       }
     })
     close()
   }
-  return <>
-    <h3>{profile ? t('Edit profile') : t('New equipment profile')}</h3>
-    <div className="muted small" style={{ marginBottom: 14 }}>
-      {t('Name it after where you train — e.g. "Home" or "Gym" — then check what you have there.')}
-    </div>
-    <TextField ref={nameRef} defaultValue={profile?.name || ''} placeholder={t('Profile name')} maxLength={40} />
-    <div style={{ height: 12 }} />
-    <div className="chips">
-      {ALL_EQUIPMENT.map(k => (
-        <button key={k} className={'chip' + (checked.has(k) ? ' on' : '')} onClick={() => toggle(k)}>{t(k)}</button>
-      ))}
-    </div>
-    <div className="dim small" style={{ marginTop: 10 }}>
-      {t('Body-weight exercises are always available, in every profile.')}
-    </div>
-    <div style={{ height: 14 }} /><Button variant="primary" onClick={save}>{t('Save')}</Button>
-  </>
+
+  return (
+    <EquipmentPicker
+      initialName={profile?.name || ''}
+      initialType={profile?.type || 'gym'}
+      initialIcon={profile?.icon || null}
+      initialEquipment={profile?.equipment || []}
+      title={profile ? t('Edit profile') : t('New equipment profile')}
+      onSave={onSave}
+      onCancel={close}
+    />
+  )
 }
 export const equipmentProfileSheet = profile => ui().openSheet(close => <EquipmentProfileSheet profile={profile} close={close} />)
 

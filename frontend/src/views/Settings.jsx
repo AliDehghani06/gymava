@@ -25,6 +25,7 @@ import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet, nutritionSheet, stepsSheet } from '../sheets.jsx'
+import { countAvailableExercises } from '../lib/equipment.js'
 import { circUnitOf } from '../lib/measurements.js'
 import Icon from '../components/Icon.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
@@ -969,13 +970,18 @@ function EquipmentCard({ S, update }) {
     {profiles.length > 0 && <SelectRow icon="list" iconTint="var(--blue)" title={t('Active profile')}
       value={S.activeEquipId || ''} onChange={v => update(s => { s.activeEquipId = v })}
       options={profiles.map(p => ({ value: p.id, label: p.name }))} />}
-    {profiles.map(p => (
-      <Row key={p.id} icon="dumbbell" iconTint="var(--teal)" title={p.name}
-        subtitle={t('{0} equipment types', p.equipment.length)} accessory="chevron"
-        onClick={() => equipmentProfileSheet(p)}>
-        <button className="iconbtn" aria-label={t('Delete')} onClick={ev => { ev.stopPropagation(); remove(p) }}><Icon name="trash" /></button>
-      </Row>
-    ))}
+    {profiles.map(p => {
+      const cov = countAvailableExercises(S, p)
+      const title = (p.icon ? p.icon + ' ' : '') + p.name
+      const sub = t('{0} equipment types', p.equipment.length) + ` · ${cov.percent}%`
+      return (
+        <Row key={p.id} icon="dumbbell" iconTint="var(--teal)" title={title}
+          subtitle={sub} accessory="chevron"
+          onClick={() => equipmentProfileSheet(p)}>
+          <button className="iconbtn" aria-label={t('Delete')} onClick={ev => { ev.stopPropagation(); remove(p) }}><Icon name="trash" /></button>
+        </Row>
+      )
+    })}
     <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
   </Section>
 }
