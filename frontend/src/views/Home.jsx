@@ -5,7 +5,12 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, l
 import { fmtNum, fmtDate, fmtDateRange, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { toJalaaliDate } from '../lib/jalali.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet } from '../sheets.jsx'
+import {
+  getWaterForDay, addWater, getWaterTarget, getWaterQuickStep,
+  waterProgress, getHabitsList, getCompletedHabitsForDay,
+  toggleHabitDay, habitsProgress
+} from '../lib/lifestyle.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -17,6 +22,7 @@ export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
   const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
@@ -180,6 +186,103 @@ export default function Home() {
         ? t('No entries yet — log your weight to start the curve.')
         : t("No entries yet — log your weight to start the curve. It's also asked before every workout.")}</div>}
     </div>}
+
+    {/* Hydration card — Samsung Health style quick water tracker */}
+    {S.showWaterCard !== false && (() => {
+      const todayIsoStr = todayISO()
+      const current = getWaterForDay(S, todayIsoStr)
+      const target = getWaterTarget(S)
+      const step = getWaterQuickStep(S)
+      const prog = waterProgress(current, target)
+      const onAddQuick = e => {
+        e.stopPropagation()
+        update(s => { s.waterLog = addWater(s.waterLog, step, todayIsoStr) })
+      }
+      const onSubQuick = e => {
+        e.stopPropagation()
+        update(s => { s.waterLog = addWater(s.waterLog, -step, todayIsoStr) })
+      }
+      return (
+        <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => waterSheet())}>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <div className="row" style={{ gap: 9 }}>
+              <span className="lrow-i" style={{ background: 'var(--blue)' }}>
+                <Icon name="water" style={{ color: '#fff' }} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fg)' }}>{t('Hydration')}</h2>
+                <div className="small muted">
+                  {fmtNum(current)} / {fmtNum(target)} ml {prog.met ? '· ' + t('Goal reached! 🎉') : ''}
+                </div>
+              </div>
+            </div>
+            <div className="row" style={{ gap: 6 }}>
+              {current > 0 && (
+                <button className="iconbtn" style={{ width: 32, height: 32, borderRadius: 8, fontSize: 14 }} onClick={onSubQuick} aria-label={t('Decrease water')}>
+                  <Icon name="minus" />
+                </button>
+              )}
+              <button className="water-quick-btn" onClick={onAddQuick}>
+                <Icon name="plus" style={{ fontSize: 13 }} />
+                <span>{step} ml</span>
+              </button>
+            </div>
+          </div>
+          <div className="water-bar-track">
+            <div className="water-bar-fill" style={{ width: `${prog.pct}%`, background: prog.met ? 'var(--green)' : 'var(--blue)' }} />
+          </div>
+        </div>
+      )
+    })()}
+
+    {/* Athletic Habits & Supplements card */}
+    {S.showHabitsCard !== false && (() => {
+      const todayIsoStr = todayISO()
+      const habits = getHabitsList(S)
+      const completed = getCompletedHabitsForDay(S, todayIsoStr)
+      const prog = habitsProgress(S, todayIsoStr)
+      const onToggle = (e, id) => {
+        e.stopPropagation()
+        update(s => { s.habitsLog = toggleHabitDay(s.habitsLog, id, todayIsoStr) })
+      }
+      return (
+        <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => habitsSheet())}>
+          <div className="row between" style={{ marginBottom: 10 }}>
+            <div className="row" style={{ gap: 9 }}>
+              <span className="lrow-i" style={{ background: 'var(--teal)' }}>
+                <Icon name="pill" style={{ color: '#fff' }} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fg)' }}>{t('Athletic Habits & Supplements')}</h2>
+                <div className="small muted">
+                  {t('{0} of {1} completed', prog.done, prog.total)}
+                </div>
+              </div>
+            </div>
+            <span className="tag" style={{
+              color: prog.allDone ? 'var(--green)' : 'var(--teal)',
+              background: prog.allDone ? 'color-mix(in srgb,var(--green) 16%,transparent)' : 'color-mix(in srgb,var(--teal) 16%,transparent)'
+            }}>
+              {prog.pct}%
+            </span>
+          </div>
+          <div className="habit-chips-row">
+            {habits.map(h => {
+              const done = completed.includes(h.id)
+              return (
+                <div key={h.id} className={'habit-chip' + (done ? ' done' : '')} onClick={e => onToggle(e, h.id)}>
+                  <div className="habit-chip-check">
+                    {done && <Icon name="check" />}
+                  </div>
+                  <Icon name={h.icon || 'bolt'} style={{ fontSize: 14, color: done ? 'var(--green)' : 'var(--muted)' }} />
+                  <span style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap' }}>{h.name}</span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )
+    })()}
 
     <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => calendarSheet())}>
       <div className="row between">

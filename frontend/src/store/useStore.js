@@ -153,6 +153,20 @@ export const DEF = {
   // entries, Stats, imports and the separate pre-workout weigh-in flow keep working.
   // Defaults on; an older profile without the key reads as on (`!== false`).
   showWeightCard: true,
+  // Hydration tracking (ml) and daily target on Home
+  showWaterCard: true,
+  waterTarget: 2500,
+  waterQuickStep: 250,
+  waterLog: {},
+  // Athletic habits and daily fitness supplements
+  showHabitsCard: true,
+  habits: [
+    { id: 'creatine', name: 'Creatine', dose: '5g', icon: 'bolt', category: 'supplement' },
+    { id: 'protein', name: 'Protein Target', dose: 'Daily goal', icon: 'dumbbell', category: 'nutrition' },
+    { id: 'vitamins', name: 'Multivitamin / Omega-3', dose: 'Daily', icon: 'pill', category: 'supplement' },
+    { id: 'stretch', name: 'Mobility & Stretching', dose: '10 min', icon: 'stretch', category: 'recovery' },
+  ],
+  habitsLog: {},
   // Whether Start opens the quick weigh-in first (sheets.jsx startFlow, issue #137). Off starts
   // the session straight away; weight can still be logged from Home/Stats. Defaults on; an
   // older profile without the key reads as on (`!== false`).

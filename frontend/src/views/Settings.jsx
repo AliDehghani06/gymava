@@ -24,12 +24,12 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
 import { passwordOn, PasswordRow, openPasswordSignIn, openPasswordRegister } from '../components/PasswordAuth.jsx'
 import { usePasskeys, PasskeysRow, DeviceLinkRow } from '../components/Passkeys.jsx'
-import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'
+import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, Stepper } from '../components/ui.jsx'
 
 export default function Settings() {
   const nav = useNavigate()
@@ -417,6 +417,35 @@ export default function Settings() {
         subtitle={t('Show the body weight card on Home.')}>
         <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
       </Row>
+      {/* Water hydration tracker on Home */}
+      <Row icon="water" iconTint="#00b4d8" title={t('Water hydration')}
+        subtitle={t('Track daily water intake and hydration on Home.')}>
+        <Switch checked={S.showWaterCard !== false} onChange={v => update(s => { s.showWaterCard = v })} />
+      </Row>
+      {S.showWaterCard !== false && (
+        <Row icon="cup" iconTint="#00b4d8" title={t('Daily water goal')}
+          subtitle={t('Target amount of water to drink every day.')}>
+          <Stepper
+            value={S.waterTarget || 2500}
+            min={500}
+            max={6000}
+            step={250}
+            unit="ml"
+            decimal={false}
+            onChange={v => update(s => { s.waterTarget = v })}
+          />
+        </Row>
+      )}
+      {/* Athletic habits & supplements on Home */}
+      <Row icon="pill" iconTint="var(--purple)" title={t('Athletic habits & supplements')}
+        subtitle={t('Daily fitness habits like creatine, protein targets, mobility and vitamins.')}>
+        <Switch checked={S.showHabitsCard !== false} onChange={v => update(s => { s.showHabitsCard = v })} />
+      </Row>
+      {S.showHabitsCard !== false && (
+        <Row icon="clipboard" iconTint="var(--purple)" title={t('Manage habits')} accessory="chevron"
+          subtitle={t('Configure and customize your daily athletic habits.')}
+          onClick={() => habitsSheet()} />
+      )}
     </Section>
 
     {/* ---------- during a workout ---------- */}

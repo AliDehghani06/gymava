@@ -1,0 +1,120 @@
+// @vitest-environment happy-dom
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import Settings from './Settings.jsx'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+const sheetMocks = vi.hoisted(() => ({
+  habitsSheet: vi.fn(),
+  waterSheet: vi.fn(),
+}))
+vi.mock('../sheets.jsx', () => ({
+  starterPlanSheet: vi.fn(),
+  confirmSheet: vi.fn(),
+  importFromApp: vi.fn(),
+  importFromHevy: vi.fn(),
+  equipmentProfileSheet: vi.fn(),
+  plateInventorySheet: vi.fn(),
+  menuSheet: vi.fn(),
+  habitsSheet: sheetMocks.habitsSheet,
+  waterSheet: sheetMocks.waterSheet,
+}))
+
+const mocks = vi.hoisted(() => {
+  const state = { S: null }
+  state.snapshot = () => ({
+    S: state.S,
+    user: null,
+    coachLocal: null,
+    config: {},
+    update: mut => {
+      const next = structuredClone(state.S)
+      mut(next)
+      state.S = next
+    },
+    replaceState: vi.fn(), setUser: vi.fn(), pullState: vi.fn(), pushState: vi.fn(),
+    resetDemo: vi.fn(),
+  })
+  return state
+})
+vi.mock('../store/useStore.js', () => {
+  const useStore = selector => selector ? selector(mocks.snapshot()) : mocks.snapshot()
+  useStore.getState = mocks.snapshot
+  return { useStore, DEF: { reminder: { time: '17:30' } }, hasData: () => false }
+})
+vi.mock('../store/useUI.js', () => {
+  const snap = () => ({ toast: vi.fn(), openSheet: vi.fn() })
+  const useUI = selector => selector ? selector(snap()) : snap()
+  useUI.getState = snap
+  return { useUI }
+})
+vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+vi.mock('../lib/api.js', () => ({
+  api: vi.fn(), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false,
+}))
+vi.mock('../lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
+vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
+
+let host, root
+
+beforeEach(() => {
+  mocks.S = {
+    unit: 'kg',
+    showWaterCard: true,
+    waterTarget: 2500,
+    showHabitsCard: true,
+  }
+  sheetMocks.habitsSheet.mockClear()
+  sheetMocks.waterSheet.mockClear()
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+const renderSettings = () => {
+  act(() => root.render(<Settings />))
+}
+
+describe('Settings lifestyle and habits controls', () => {
+  it('renders water and habits settings rows', () => {
+    renderSettings()
+    const text = host.textContent
+    expect(text).toContain('Water hydration')
+    expect(text).toContain('Daily water goal')
+    expect(text).toContain('Athletic habits & supplements')
+    expect(text).toContain('Manage habits')
+  })
+
+  it('toggles water card setting', () => {
+    renderSettings()
+    const waterRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Water hydration'))
+    const switchEl = waterRow.querySelector('input[type="checkbox"]') || waterRow.querySelector('[role="switch"]') || waterRow.querySelector('button')
+    expect(switchEl).toBeTruthy()
+    act(() => switchEl.click())
+    expect(mocks.S.showWaterCard).toBe(false)
+  })
+
+  it('toggles habits card setting', () => {
+    renderSettings()
+    const habitsRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Athletic habits & supplements'))
+    const switchEl = habitsRow.querySelector('input[type="checkbox"]') || habitsRow.querySelector('[role="switch"]') || habitsRow.querySelector('button')
+    expect(switchEl).toBeTruthy()
+    act(() => switchEl.click())
+    expect(mocks.S.showHabitsCard).toBe(false)
+  })
+
+  it('opens habits sheet when Manage habits row is clicked', () => {
+    renderSettings()
+    const manageRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Manage habits'))
+    expect(manageRow).toBeTruthy()
+    act(() => manageRow.click())
+    expect(sheetMocks.habitsSheet).toHaveBeenCalled()
+  })
+})

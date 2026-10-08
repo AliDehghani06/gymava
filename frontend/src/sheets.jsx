@@ -11,6 +11,11 @@ import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, dateLocale, instrFor, exerciseNameFor, exerciseNameClass, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { toJalaaliDate, toGregorianDate, toGregorianIso, daysInJalaliMonth, jalaliMonthName, fmtJalali } from './lib/jalali.js'
+import {
+  getWaterForDay, addWater, setWater, getWaterTarget, getWaterQuickStep,
+  waterProgress, recentWaterHistory, getHabitsList, getCompletedHabitsForDay,
+  toggleHabitDay, habitsProgress, habitStreak
+} from './lib/lifestyle.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -340,6 +345,257 @@ function WeighIns() {
   </>
 }
 export const weighInsSheet = () => ui().openSheet(close => <WeighIns close={close} />)
+
+/* ============================ hydration ============================ */
+function WaterSheet({ close }) {
+  const st = useStore(s => s.S)
+  const today = todayISO()
+  const current = getWaterForDay(st, today)
+  const target = getWaterTarget(st)
+  const [val, setVal] = useState(current)
+  const [goal, setGoal] = useState(target)
+  const [editingGoal, setEditingGoal] = useState(false)
+
+  const quickStep = getWaterQuickStep(st)
+  const progress = waterProgress(val, goal)
+
+  const applyAdd = amount => {
+    const next = Math.max(0, Math.round(val + amount))
+    setVal(next)
+    update(s => {
+      s.waterLog = addWater(s.waterLog, amount, today)
+    })
+  }
+
+  const saveCustom = () => {
+    update(s => {
+      s.waterLog = setWater(s.waterLog, val, today)
+      if (goal !== target) s.waterTarget = goal
+    })
+    toast(t('Hydration updated'))
+    close()
+  }
+
+  const saveGoalOnly = () => {
+    update(s => {
+      s.waterTarget = goal
+    })
+    setEditingGoal(false)
+    toast(t('Daily water goal updated'))
+  }
+
+  const history = recentWaterHistory(st.waterLog, target, 7)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 4 }}>
+      <h3 style={{ margin: 0 }}>{t('Hydration')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+    <div className="muted small" style={{ marginBottom: 12 }}>
+      {t('Adequate hydration prevents muscle cramps and powers performance.')}
+    </div>
+
+    <div className="water-hero">
+      <div className="row between" style={{ alignItems: 'baseline', marginBottom: 4 }}>
+        <div className="big" style={{ fontSize: 30, fontWeight: 700, color: 'var(--blue)' }}>
+          {fmtNum(val)} <span style={{ fontSize: '1.05rem', color: 'var(--muted)', fontWeight: 400 }}>/ {fmtNum(goal)} ml</span>
+        </div>
+        <span className="tag" style={{
+          color: progress.met ? 'var(--green)' : 'var(--blue)',
+          background: progress.met ? 'color-mix(in srgb,var(--green) 16%,transparent)' : 'color-mix(in srgb,var(--blue) 16%,transparent)'
+        }}>
+          {progress.pct}%
+        </span>
+      </div>
+      <div className="water-bar-track">
+        <div className="water-bar-fill" style={{ width: `${progress.pct}%`, background: progress.met ? 'var(--green)' : 'var(--blue)' }} />
+      </div>
+      <div className="small muted row between" style={{ marginTop: 6 }}>
+        <span>{progress.met ? t('Daily goal reached! 🎉') : t('{0} ml remaining', fmtNum(progress.remaining))}</span>
+        <button className="link" onClick={() => setEditingGoal(e => !e)}>
+          {editingGoal ? t('Cancel') : t('Edit goal')}
+        </button>
+      </div>
+    </div>
+
+    {editingGoal && (
+      <div className="card" style={{ margin: '12px 0 0', padding: 12, background: 'var(--surface-3)' }}>
+        <div className="small muted" style={{ marginBottom: 6 }}>{t('Daily water goal (ml)')}</div>
+        <div className="row" style={{ gap: 8 }}>
+          <Stepper value={goal} min={500} max={6000} step={250} unit="ml" onChange={setGoal} />
+          <Button size="sm" variant="primary" onClick={saveGoalOnly}>{t('Save')}</Button>
+        </div>
+      </div>
+    )}
+
+    <div style={{ margin: '14px 0', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+      <button className="btn outline" onClick={() => applyAdd(-quickStep)} disabled={val <= 0} title={t('Decrease')}>
+        <span className="small">−{quickStep}</span>
+      </button>
+      <button className="btn outline" onClick={() => applyAdd(quickStep)}>
+        <span className="small">+{quickStep}</span>
+      </button>
+      <button className="btn outline" onClick={() => applyAdd(500)}>
+        <span className="small">+500</span>
+      </button>
+      <button className="btn outline" onClick={() => applyAdd(1000)}>
+        <span className="small">+1000</span>
+      </button>
+    </div>
+
+    <Row icon="cup" title={t('Log exact amount')}>
+      <div className="row" style={{ gap: 6 }}>
+        <NumberField fit value={val} onChange={setVal} />
+        <span className="muted small">ml</span>
+      </div>
+    </Row>
+
+    <div style={{ height: 12 }} />
+    <Button variant="primary" onClick={saveCustom}>{t('Done')}</Button>
+
+    <h4 className="sec" style={{ marginTop: 20 }}>{t('Past 7 days')}</h4>
+    <div className="list" style={{ gap: 2 }}>
+      {history.map(h => (
+        <div key={h.iso} className="row between" style={{ padding: '7px 4px', borderBottom: '1px solid var(--sep)' }}>
+          <span className="small">{fmtDate(h.iso, true)}</span>
+          <span className="row" style={{ gap: 8 }}>
+            <b style={{ color: h.met ? 'var(--green)' : undefined }}>{fmtNum(h.ml)} ml</b>
+            {h.met && <Icon name="check" style={{ color: 'var(--green)', fontSize: 14 }} />}
+          </span>
+        </div>
+      ))}
+    </div>
+  </>
+}
+export const waterSheet = () => ui().openSheet(close => <WaterSheet close={close} />)
+
+/* ============================ athletic habits & supplements ============================ */
+function HabitsSheet({ close }) {
+  const st = useStore(s => s.S)
+  const today = todayISO()
+  const habits = getHabitsList(st)
+  const completed = getCompletedHabitsForDay(st, today)
+  const [adding, setAdding] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newDose, setNewDose] = useState('')
+
+  const toggle = id => {
+    update(s => {
+      s.habitsLog = toggleHabitDay(s.habitsLog, id, today)
+    })
+  }
+
+  const addHabit = () => {
+    if (!newName.trim()) return
+    const id = 'h_' + Date.now().toString(36)
+    update(s => {
+      const list = getHabitsList(s)
+      s.habits = [...list, { id, name: newName.trim(), dose: newDose.trim() || 'Daily', icon: 'bolt' }]
+    })
+    setNewName('')
+    setNewDose('')
+    setAdding(false)
+    toast(t('Habit added'))
+  }
+
+  const deleteHabit = id => {
+    confirmSheet({
+      title: t('Delete habit?'),
+      message: t('This will remove the item from your daily list.'),
+      confirmText: t('Delete'),
+      danger: true,
+      onConfirm: () => {
+        update(s => {
+          const list = getHabitsList(s)
+          s.habits = list.filter(h => h.id !== id)
+        })
+        toast(t('Habit removed'))
+      }
+    })
+  }
+
+  const progress = habitsProgress(st, today)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 4 }}>
+      <h3 style={{ margin: 0 }}>{t('Athletic Habits & Supplements')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+    <div className="muted small" style={{ marginBottom: 12 }}>
+      {t('Daily supplementation, nutrition targets, and athlete recovery habits.')}
+    </div>
+
+    <div className="row between" style={{ padding: '8px 12px', background: 'var(--surface-2)', borderRadius: 10, marginBottom: 16 }}>
+      <span className="small">{t('Today’s progress')}</span>
+      <span className="small row" style={{ gap: 6, fontWeight: 600, color: progress.allDone ? 'var(--green)' : 'var(--acc)' }}>
+        {progress.allDone && <Icon name="checkCircle" style={{ fontSize: 16 }} />}
+        {progress.done} / {progress.total} {t('completed')}
+      </span>
+    </div>
+
+    <div className="list" style={{ gap: 8 }}>
+      {habits.map(h => {
+        const done = completed.includes(h.id)
+        const streak = habitStreak(st.habitsLog, h.id)
+        return (
+          <div key={h.id} className="row between habit-row" style={{
+            padding: '10px 12px',
+            background: done ? 'color-mix(in srgb,var(--surface-2) 60%,transparent)' : 'var(--surface-2)',
+            borderRadius: 12,
+            border: done ? '1px solid color-mix(in srgb,var(--green) 30%,transparent)' : '1px solid transparent',
+            transition: 'all 0.15s ease'
+          }}>
+            <div className="row" style={{ gap: 10, cursor: 'pointer', flex: 1 }} onClick={() => toggle(h.id)}>
+              <div style={{
+                width: 22, height: 22, borderRadius: 6,
+                border: done ? 'none' : '2px solid var(--border)',
+                background: done ? 'var(--green)' : 'transparent',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: '#fff', fontSize: 13
+              }}>
+                {done && <Icon name="check" />}
+              </div>
+              <div>
+                <div style={{ fontWeight: 500, textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--muted)' : 'var(--fg)' }}>
+                  {h.name}
+                </div>
+                <div className="small muted">
+                  {h.dose} {streak > 1 ? `· 🔥 ${streak} ${t('days')}` : ''}
+                </div>
+              </div>
+            </div>
+            <button className="iconbtn" style={{ color: 'var(--red)', opacity: 0.6 }} onClick={() => deleteHabit(h.id)} aria-label={t('Delete')}>
+              <Icon name="trash" />
+            </button>
+          </div>
+        )
+      })}
+    </div>
+
+    {adding ? (
+      <div className="card" style={{ marginTop: 14, padding: 12, background: 'var(--surface-3)' }}>
+        <h4 style={{ margin: '0 0 10px' }}>{t('New Habit or Supplement')}</h4>
+        <input type="text" className="timef" style={{ width: '100%', marginBottom: 8 }} placeholder={t('Name (e.g. Zinc, Creatine, Foam Rolling)')} value={newName} onChange={e => setNewName(e.target.value)} />
+        <input type="text" className="timef" style={{ width: '100%', marginBottom: 12 }} placeholder={t('Dose or duration (e.g. 5g, 10 min)')} value={newDose} onChange={e => setNewDose(e.target.value)} />
+        <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
+          <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>{t('Cancel')}</Button>
+          <Button size="sm" variant="primary" onClick={addHabit}>{t('Add')}</Button>
+        </div>
+      </div>
+    ) : (
+      <div style={{ marginTop: 14 }}>
+        <Button size="sm" variant="ghost" icon="plus" onClick={() => setAdding(true)}>
+          {t('Add supplement or habit')}
+        </Button>
+      </div>
+    )}
+
+    <div style={{ height: 16 }} />
+    <Button variant="primary" onClick={close}>{t('Close')}</Button>
+  </>
+}
+export const habitsSheet = () => ui().openSheet(close => <HabitsSheet close={close} />)
+
 
 /* ============================ import from another app ============================ */
 // Shows what a parsed export would actually do before anything is written. An import is
