@@ -1,10 +1,30 @@
 # Changelog
 
-## v1.3.10 — 2026-10-08
+## v1.3.10 — 2026-10-09
 
-- **Solar Hijri (Jalali / تقویم شمسی) calendar support**:
+- **Native Hardware Step Counter (Samsung Health & Google Health Style)**:
+  - Direct integration with Android low-power hardware step sensors (`Sensor.TYPE_STEP_COUNTER` & `Sensor.TYPE_STEP_DETECTOR`).
+  - Ultra-low power consumption: tracks continuous background steps with screen off via hardware coprocessor.
+  - Implemented `android.permission.ACTIVITY_RECOGNITION` runtime permission workflow.
+  - Automatic midnight baseline tracking and device reboot recovery in `SharedPreferences`.
+  - Real-time live step tracking and auto-sync when returning to the app.
+- **Athletic Nutrition & Macronutrient Tracking**:
+  - Daily tracking for Protein, Carbs, Fats, and total Calories with customizable targets.
+  - Presets for High Protein, Balanced, Low Carb / Keto, and Endurance splits.
+  - Visual macro distribution bar with one-tap quick macro logging and 7-day history.
+- **Sleep Tracking & Athletic Training Readiness Score**:
+  - Sleep duration and subjective quality rating (Poor to Excellent).
+  - Daily athletic training readiness score (0–100%) with actionable training intensity recommendations.
+- **Body Measurements & US Navy Body Fat % Formula**:
+  - Circumference tracking (Waist, Hips, Neck, Chest, Arms, Thighs, Calves) in cm or inches.
+  - Tape-measure US Navy Body Fat % calculation for males and females.
+  - Real-time Lean Body Mass (LBM) and Fat Mass calculations with visual composition breakdown.
+- **Hydration Tracker & Athletic Habits Checklist**:
+  - Daily water intake logging with quick +250ml adder, target goals, and 7-day hydration trends.
+  - Athletic habits and supplements checklist (Creatine, Protein, Mobility, Vitamins) with streak calculation.
+- **Solar Hijri (Jalali / تقویم شمسی) Calendar Support**:
   - Full toggle between Gregorian and Solar Hijri in **Settings → General**.
-  - Integrated `jalaali-js` using the astronomical Borkowski algorithm for precise two-way date conversions.
+  - Integrated `jalaali-js` using astronomical Borkowski algorithm for precise two-way date conversions.
   - Added **Saturday** to "Week starts on" options, with automatic default when switching to Solar Hijri.
   - Monthly calendar sheet adapts to Jalali months (Farvardin to Esfand) with correct weekday alignment and workout filtering.
   - Backfill workout logger and date change sheets feature a responsive, localized Jalali date picker (`DateInputRow`) with automatic day clamping.
