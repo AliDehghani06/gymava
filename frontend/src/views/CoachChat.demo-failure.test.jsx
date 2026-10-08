@@ -80,8 +80,10 @@ const state = () => ({
   },
 })
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks()
+  const { demoResolve } = await import('../lib/coach-demo.js')
+  demoResolve()
   // Only what the demo and the poll use. Module loading and React's scheduler stay on real clocks.
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
 })

@@ -10,6 +10,7 @@ vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '',
   waterSheet: vi.fn(), habitsSheet: vi.fn(), measurementsSheet: vi.fn(), weighInsSheet: vi.fn(),
+  sleepSheet: vi.fn(),
 }))
 
 let host, root
@@ -21,26 +22,30 @@ beforeEach(() => {
 })
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
-const mountWith = ({ showWaterCard, showHabitsCard } = {}) => {
-  useStore.setState(s => ({
-    S: {
-      ...s.S,
-      routines: [],
-      workouts: [],
-      bodyweight: [],
-      dayPlan: {},
-      week: {},
-      active: null,
-      showWaterCard,
-      showHabitsCard,
-      waterTarget: 2500,
-      waterQuickStep: 250,
-      waterLog: {},
-      habitsLog: {},
-    },
-    user: null,
-  }))
-  act(() => root.render(<Home />))
+const mountWith = ({ showWaterCard, showHabitsCard, showReadinessCard, sleepLog } = {}) => {
+  act(() => {
+    useStore.setState(s => ({
+      S: {
+        ...s.S,
+        routines: [],
+        workouts: [],
+        bodyweight: [],
+        dayPlan: {},
+        week: {},
+        active: null,
+        showWaterCard,
+        showHabitsCard,
+        showReadinessCard,
+        waterTarget: 2500,
+        waterQuickStep: 250,
+        waterLog: {},
+        habitsLog: {},
+        sleepLog: sleepLog || {},
+      },
+      user: null,
+    }))
+    root.render(<Home />)
+  })
 }
 
 const headingByText = text => [...host.querySelectorAll('h2')].find(el => el.textContent.includes(text))
@@ -126,4 +131,34 @@ describe('Home lifestyle & athletic habits cards', () => {
     act(() => metricsBtn.click())
     expect(measurementsSheet).toHaveBeenCalled()
   })
+
+  it('shows athletic readiness card by default and hides when showReadinessCard is false', () => {
+    mountWith({})
+    expect(headingByText('Athletic Readiness')).toBeTruthy()
+
+    mountWith({ showReadinessCard: false })
+    expect(headingByText('Athletic Readiness')).toBeFalsy()
+  })
+
+  it('opens sleep sheet when Athletic Readiness card is clicked', async () => {
+    const { sleepSheet } = await import('../sheets.jsx')
+    mountWith({})
+    const readinessCard = [...host.querySelectorAll('.card')].find(c => c.textContent.includes('Athletic Readiness'))
+    expect(readinessCard).toBeTruthy()
+    act(() => readinessCard.click())
+    expect(sleepSheet).toHaveBeenCalled()
+  })
+
+  it('displays logged sleep details in athletic readiness card', () => {
+    const today = new Date().toISOString().slice(0, 10)
+    mountWith({
+      sleepLog: {
+        [today]: { duration: 8, quality: 4 },
+      },
+    })
+    const card = [...host.querySelectorAll('.card')].find(c => c.textContent.includes('Athletic Readiness'))
+    expect(card).toBeTruthy()
+    expect(card.textContent).toContain('8h sleep')
+  })
 })
+

@@ -3,7 +3,7 @@ import { act } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { waterSheet, habitsSheet, measurementsSheet } from './sheets.jsx'
+import { waterSheet, habitsSheet, measurementsSheet, sleepSheet } from './sheets.jsx'
 
 describe('Lifestyle sheets invocation', () => {
   beforeEach(() => {
@@ -16,6 +16,7 @@ describe('Lifestyle sheets invocation', () => {
         waterLog: {},
         habitsLog: {},
         measurements: [],
+        sleepLog: {},
       }
     }))
   })
@@ -43,4 +44,13 @@ describe('Lifestyle sheets invocation', () => {
     const el = sheets[0].render(() => {})
     expect(el.type.name).toBe('MeasurementsSheet')
   })
+
+  it('sleepSheet opens the athletic readiness and sleep sheet', () => {
+    act(() => sleepSheet())
+    const sheets = useUI.getState().sheets
+    expect(sheets).toHaveLength(1)
+    const el = sheets[0].render(() => {})
+    expect(el.type.name).toBe('SleepSheet')
+  })
 })
+

@@ -24,7 +24,7 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet } from '../sheets.jsx'
 import { circUnitOf } from '../lib/measurements.js'
 import Icon from '../components/Icon.jsx'
 import { ServerSyncSection, KeptChangesRows, leaveServer, connectServer, passkeySignIn } from '../components/ServerSync.jsx'
@@ -456,6 +456,30 @@ export default function Settings() {
         <Row icon="clipboard" iconTint="var(--purple)" title={t('Manage habits')} accessory="chevron"
           subtitle={t('Configure and customize your daily athletic habits.')}
           onClick={() => habitsSheet()} />
+      )}
+      {/* Athletic readiness & sleep on Home */}
+      <Row icon="sleep" iconTint="#818cf8" title={t('Athletic readiness & sleep')}
+        subtitle={t('Track nightly sleep, recovery score and daily workout readiness.')}>
+        <Switch checked={S.showReadinessCard !== false} onChange={v => update(s => { s.showReadinessCard = v })} />
+      </Row>
+      {S.showReadinessCard !== false && (
+        <>
+          <Row icon="moon" iconTint="#818cf8" title={t('Nightly sleep target')}
+            subtitle={t('Recommended sleep duration for optimal athletic recovery.')}>
+            <Stepper
+              value={S.sleepTarget || 8}
+              min={5}
+              max={12}
+              step={0.5}
+              unit="h"
+              decimal={true}
+              onChange={v => update(s => { s.sleepTarget = v })}
+            />
+          </Row>
+          <Row icon="readiness" iconTint="var(--gold)" title={t('Sleep & recovery details')} accessory="chevron"
+            subtitle={t('Log sleep hours, morning readiness and resting heart rate.')}
+            onClick={() => sleepSheet()} />
+        </>
       )}
     </Section>
 

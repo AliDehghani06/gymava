@@ -5,13 +5,16 @@ import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, l
 import { fmtNum, fmtDate, fmtDateRange, todayISO, isoOf, weekKey, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { toJalaaliDate } from '../lib/jalali.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet, measurementsSheet } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet } from '../sheets.jsx'
 import {
   getWaterForDay, addWater, getWaterTarget, getWaterQuickStep,
   waterProgress, getHabitsList, getCompletedHabitsForDay,
   toggleHabitDay, habitsProgress
 } from '../lib/lifestyle.js'
 import { latestMeasurement, circUnitOf, toCirc, calcLeanMass } from '../lib/measurements.js'
+import {
+  getSleepForDay, calcReadinessScore, readinessStatus, DEFAULT_SLEEP_TARGET, QUALITY_LABELS
+} from '../lib/readiness.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -224,6 +227,43 @@ export default function Home() {
         ? t('No entries yet — log your weight to start the curve.')
         : t("No entries yet — log your weight to start the curve. It's also asked before every workout.")}</div>}
     </div>}
+
+    {/* Athletic Readiness & Sleep card */}
+    {S.showReadinessCard !== false && (() => {
+      const todayIsoStr = todayISO()
+      const sleep = getSleepForDay(S, todayIsoStr)
+      const target = S.sleepTarget || DEFAULT_SLEEP_TARGET
+      const score = calcReadinessScore({ sleepEntry: sleep, targetHours: target, workouts: S.workouts, st: S })
+      const status = readinessStatus(score)
+      return (
+        <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => sleepSheet())}>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <div className="row" style={{ gap: 9 }}>
+              <span className="lrow-i" style={{ background: status.tone }}>
+                <Icon name="bolt" style={{ color: '#fff' }} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fg)' }}>{t('Athletic Readiness')}</h2>
+                <div className="small muted">
+                  {sleep ? t('{0}h sleep · {1}', sleep.duration, t(QUALITY_LABELS[sleep.quality])) : t('No sleep logged today')}
+                </div>
+              </div>
+            </div>
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              <span style={{ fontSize: 22, fontWeight: 700, color: status.tone }}>
+                {score}
+              </span>
+              <span className="tag" style={{ background: status.bg, color: status.tone, fontWeight: 600 }}>
+                {t(status.label)}
+              </span>
+            </div>
+          </div>
+          <div className="small" style={{ color: 'var(--label-2)', marginTop: 4, lineHeight: 1.4 }}>
+            {t(status.recommendation)}
+          </div>
+        </div>
+      )
+    })()}
 
     {/* Hydration card — Samsung Health style quick water tracker */}
     {S.showWaterCard !== false && (() => {

@@ -206,7 +206,14 @@ export const demoDebrief = (S, workoutId) => {
   if (!(S.workouts || []).some(w => w && w.d)) throw Object.assign(new Error(t('There is no workout to look at yet — log one first.')), { status: 409, code: 'noworkout' })
   return start('debrief', () => buildDebrief(S, workoutId))
 }
-export const demoResolve = () => { pending = null; return { ok: true } }
+export const demoResolve = () => {
+  pending = null
+  clearTimeout(timer)
+  timer = null
+  job = null
+  lastError = null
+  return { ok: true }
+}
 export const demoDisclosure = () => ({
   provider: 'demo', providerLabel: t('the configured AI provider'),
   categories: ['plan', 'training', 'bodyweight', 'profile', 'prefs'], version: 1

@@ -142,6 +142,8 @@ P.hydration = P.water
 P.supplement = P.pill
 P.measurement = P.ruler
 P.measure = P.ruler
+P.sleep = P.moon
+P.readiness = P.bolt
 
 export const ICON_NAMES = Object.keys(P)
 

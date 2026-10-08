@@ -22,6 +22,11 @@ import {
   getMeasurementForDay, upsertMeasurement, removeMeasurement,
   getMetricChartPoints
 } from './lib/measurements.js'
+import {
+  getSleepForDay, setSleepForDay, calcSleepScore, calcReadinessScore,
+  readinessStatus, recentSleepHistory, DEFAULT_SLEEP_TARGET, QUALITY_LABELS,
+  calcAverageFatigue
+} from './lib/readiness.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
@@ -942,6 +947,176 @@ function HabitsSheet({ close }) {
   </>
 }
 export const habitsSheet = () => ui().openSheet(close => <HabitsSheet close={close} />)
+
+/* ============================ sleep & athletic recovery ============================ */
+function SleepSheet({ close }) {
+  const st = useStore(s => s.S)
+  const today = todayISO()
+  const todaySleep = getSleepForDay(st, today)
+  const targetHours = st.sleepTarget || DEFAULT_SLEEP_TARGET
+
+  const [hours, setHours] = useState(todaySleep ? todaySleep.duration : 7.5)
+  const [quality, setQuality] = useState(todaySleep ? todaySleep.quality : 4)
+  const [energy, setEnergy] = useState(todaySleep?.energy || 4)
+  const [rhr, setRhr] = useState(todaySleep?.rhr || '')
+
+  const readiness = calcReadinessScore({
+    sleepEntry: { duration: Number(hours), quality: Number(quality), energy: Number(energy) },
+    targetHours,
+    workouts: st.workouts,
+    st,
+  })
+  const status = readinessStatus(readiness)
+
+  const avgFatigue = calcAverageFatigue(st.workouts)
+  const muscleRecoveryPct = Math.round((1 - avgFatigue) * 100)
+
+  const saveSleep = () => {
+    update(s => {
+      s.sleepLog = setSleepForDay(s.sleepLog, today, {
+        duration: Number(hours),
+        quality: Number(quality),
+        energy: Number(energy),
+        ...(rhr ? { rhr: Number(rhr) } : {}),
+      })
+    })
+    toast(t('Sleep and recovery saved'))
+    close()
+  }
+
+  const history = recentSleepHistory(st.sleepLog, 7, targetHours)
+
+  return <>
+    <div className="row between" style={{ marginBottom: 14 }}>
+      <h3 style={{ margin: 0 }}>{t('Sleep & Recovery')}</h3>
+      <span className="small muted">{fmtDate(today, true)}</span>
+    </div>
+
+    {/* Hero Readiness Card */}
+    <div className="card" style={{ marginBottom: 14, background: 'var(--surface-2)', border: `1px solid ${status.tone}` }}>
+      <div className="row between" style={{ marginBottom: 8 }}>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="lrow-i" style={{ background: status.tone }}>
+            <Icon name="bolt" style={{ color: '#fff' }} />
+          </span>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>{t('Training Readiness')}</div>
+            <div className="row" style={{ gap: 8, alignItems: 'baseline' }}>
+              <span style={{ fontSize: 28, fontWeight: 700, color: status.tone }}>{readiness}</span>
+              <span className="tag" style={{ background: status.bg, color: status.tone, fontWeight: 600 }}>
+                {t(status.label)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="small" style={{ lineHeight: 1.45, color: 'var(--fg)', marginBottom: 10 }}>
+        {t(status.recommendation)}
+      </div>
+
+      <div className="row between" style={{ fontSize: 12, paddingTop: 8, borderTop: '1px solid var(--sep)' }}>
+        <span>{t('Sleep Score')}: <b>{calcSleepScore({ duration: Number(hours), quality: Number(quality) }, targetHours)}%</b></span>
+        <span>{t('Muscle Recovery')}: <b>{muscleRecoveryPct}%</b></span>
+        <span>{t('Target')}: <b>{targetHours}h</b></span>
+      </div>
+    </div>
+
+    {/* Sleep Entry Section */}
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div className="small muted" style={{ marginBottom: 10, fontWeight: 600 }}>
+        {t('Log Last Night’s Sleep')}
+      </div>
+
+      <div style={{ marginBottom: 14 }}>
+        <Stepper
+          label={t('Sleep duration')}
+          unit={t('hours')}
+          value={hours}
+          step={0.5}
+          min={1}
+          max={16}
+          onChange={setHours}
+        />
+      </div>
+
+      <div style={{ marginBottom: 14 }}>
+        <label className="small muted" style={{ display: 'block', marginBottom: 6 }}>
+          {t('Sleep quality')}
+        </label>
+        <Segmented
+          className="seg-inline"
+          options={[
+            { value: 1, label: t('Poor') },
+            { value: 2, label: t('Fair') },
+            { value: 3, label: t('Avg') },
+            { value: 4, label: t('Good') },
+            { value: 5, label: t('Great') },
+          ]}
+          value={quality}
+          onChange={setQuality}
+        />
+      </div>
+
+      <div style={{ marginBottom: 14 }}>
+        <label className="small muted" style={{ display: 'block', marginBottom: 6 }}>
+          {t('Morning energy & recovery')}
+        </label>
+        <Segmented
+          className="seg-inline"
+          options={[
+            { value: 1, label: t('Tired') },
+            { value: 3, label: t('Normal') },
+            { value: 5, label: t('Fresh') },
+          ]}
+          value={energy}
+          onChange={setEnergy}
+        />
+      </div>
+
+      <Row icon="heart" iconTint="var(--red)" title={t('Resting Heart Rate')}>
+        <div className="row" style={{ gap: 4, alignItems: 'center' }}>
+          <NumberField fit value={rhr} placeholder="bpm" onChange={setRhr} />
+          <span className="small muted">bpm</span>
+        </div>
+      </Row>
+    </div>
+
+    <Button variant="primary" onClick={saveSleep}>
+      {t('Save sleep & recovery')}
+    </Button>
+
+    {/* 7-Day History */}
+    <h4 className="sec" style={{ marginTop: 18, marginBottom: 8 }}>{t('Recent 7 days')}</h4>
+    <div className="card" style={{ padding: '12px 14px' }}>
+      <div className="row between" style={{ alignItems: 'flex-end', height: 70, gap: 8 }}>
+        {history.map(h => {
+          const pct = Math.min(100, Math.round((h.duration / targetHours) * 100))
+          return (
+            <div key={h.d} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%' }}>
+              <div style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                <div
+                  style={{
+                    width: '65%',
+                    height: `${pct}%`,
+                    minHeight: h.duration > 0 ? 4 : 0,
+                    background: h.met ? 'var(--green)' : h.duration > 0 ? 'var(--blue)' : 'var(--track)',
+                    borderRadius: 4,
+                    transition: 'height 0.3s ease',
+                  }}
+                />
+              </div>
+              <span className="small muted" style={{ fontSize: 10, marginTop: 4 }}>
+                {h.duration > 0 ? `${h.duration}h` : '—'}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  </>
+}
+export const sleepSheet = () => ui().openSheet(close => <SleepSheet close={close} />)
+export const readinessSheet = sleepSheet
 
 
 /* ============================ import from another app ============================ */

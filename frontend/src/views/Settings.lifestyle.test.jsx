@@ -10,6 +10,7 @@ const sheetMocks = vi.hoisted(() => ({
   habitsSheet: vi.fn(),
   waterSheet: vi.fn(),
   measurementsSheet: vi.fn(),
+  sleepSheet: vi.fn(),
 }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(),
@@ -22,6 +23,7 @@ vi.mock('../sheets.jsx', () => ({
   habitsSheet: sheetMocks.habitsSheet,
   waterSheet: sheetMocks.waterSheet,
   measurementsSheet: sheetMocks.measurementsSheet,
+  sleepSheet: sheetMocks.sleepSheet,
 }))
 
 const mocks = vi.hoisted(() => {
@@ -67,9 +69,12 @@ beforeEach(() => {
     showWaterCard: true,
     waterTarget: 2500,
     showHabitsCard: true,
+    showReadinessCard: true,
+    sleepTarget: 8,
   }
   sheetMocks.habitsSheet.mockClear()
   sheetMocks.waterSheet.mockClear()
+  sheetMocks.sleepSheet.mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -136,5 +141,30 @@ describe('Settings lifestyle and habits controls', () => {
     expect(inBtn).toBeTruthy()
     act(() => inBtn.click())
     expect(mocks.S.circUnit).toBe('in')
+  })
+
+  it('renders athletic readiness and sleep settings', () => {
+    renderSettings()
+    const text = host.textContent
+    expect(text).toContain('Athletic readiness & sleep')
+    expect(text).toContain('Nightly sleep target')
+    expect(text).toContain('Sleep & recovery details')
+  })
+
+  it('toggles athletic readiness card setting', () => {
+    renderSettings()
+    const readinessRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Athletic readiness & sleep'))
+    const switchEl = readinessRow.querySelector('input[type="checkbox"]') || readinessRow.querySelector('[role="switch"]') || readinessRow.querySelector('button')
+    expect(switchEl).toBeTruthy()
+    act(() => switchEl.click())
+    expect(mocks.S.showReadinessCard).toBe(false)
+  })
+
+  it('opens sleep sheet when Sleep & recovery details row is clicked', () => {
+    renderSettings()
+    const sleepRow = [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Sleep & recovery details'))
+    expect(sleepRow).toBeTruthy()
+    act(() => sleepRow.click())
+    expect(sheetMocks.sleepSheet).toHaveBeenCalled()
   })
 })
