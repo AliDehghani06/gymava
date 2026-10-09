@@ -84,8 +84,9 @@ describe('Readiness & Sleep Tracking', () => {
   })
 
   it('builds recent sleep history for 7 days', () => {
+    const today = new Date().toISOString().slice(0, 10)
     const log = {
-      '2026-10-08': { duration: 8, quality: 4 },
+      [today]: { duration: 8, quality: 4 },
     }
     const history = recentSleepHistory(log, 7, 8)
     expect(history).toHaveLength(7)
