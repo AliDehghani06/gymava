@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.1 — 2026-10-09
+
+- **Modern Minimal Visual Branding & App Icon (طراحی بصری مدرن و مینیمال و آیکون جدید)**:
+  - Sleek modern minimal app icon and brand emblem featuring metallic geometry, electric lime `#a3e635` accents, and deep obsidian dark background.
+  - Complete regeneration of all 74 adaptive launcher icons, round icons, splash screens, and mipmap densities for Android and iOS.
+  - Updated PWA icons and web favicons (`icon-512.png` and `icon-180.png`).
+- **Android APK Signing & Installation Fix (رفع مشکل و خطای نصب پکیج در اندروید)**:
+  - Resolved `App not installed as package appears to be invalid` by configuring automated APK signing with APK Signature Scheme v1 & v2.
+  - Added dedicated release keystore (`gymava-release.jks`) ensuring consistent signature across all current and future updates.
+  - Updated GitHub Actions CI/CD release pipeline to guarantee fully signed and aligned APK assets for every release.
+
 ## v1.4.0 — 2026-10-09
 
 - **Visual Gym Equipment Catalog & Selection System (سیستم تصویری انتخاب و ثبت دستگاه‌های بدنسازی)**:
