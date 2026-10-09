@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.4.0 — 2026-10-09
+
+- **Visual Gym Equipment Catalog & Selection System (سیستم تصویری انتخاب و ثبت دستگاه‌های بدنسازی)**:
+  - Comprehensive visual taxonomy covering all 28 exercise equipment types with matching GymVisual aesthetic artwork.
+  - Categorization into Machines & Cables, Free Weights, Bodyweight, Functional Apparatus, and Cardio.
+  - Quick presets: Standard Gym (باشگاه معمولی 🏢), Home Setup (هوم‌جیم خانگی 🏠), Select All, and Clear.
+  - Live exercise coverage counter and animated progress bar showing real-time accessible exercises count and percentage out of 829 total movements.
+  - Fast bilingual search (Persian, English, machine names, and exercise descriptions).
+- **Multi-Location Workout Profiles (مدیریت مکان‌های ورزشی نامحدود)**:
+  - Register unlimited distinct workout locations (Gyms, Home, Outdoor / Park, Travel / Hotel) with custom names and icons (🏢, 🏠, 🌳, 🧳).
+  - Dedicated equipment management screen with live percentage coverage indicators per location in Settings.
+- **Location Switcher Bar in Exercise Library & Routine Builder (نوار جابجایی سریع مکان در کتابخانه و روتین‌ساز)**:
+  - Responsive horizontal location switcher bar at the top of the Exercise Library and Exercise Picker sheets.
+  - One-tap instant switching between locations or all exercises (`🌐 همه تجهیزات`).
+  - Seamless equipment filtering ensuring that only doable exercises are suggested when planning or logging workouts.
+- **AI Coach Machine Integration (یکپارچه‌سازی مربی هوشمند هوش مصنوعی)**:
+  - Auto-prefill and one-tap quick loading of registered gym machines in the AI Coach Intake flow.
+  - AI workout plan generation engine strictly constrains routine recommendations to exercises practicable with the user's registered machines.
+- **Full Persian & Multilingual Localization (پشتیبانی کامل زبان فارسی و ۱۷ زبان بین‌المللی)**:
+  - Complete translations, RTL layout adaptations, and verified 1,703 localized keys across all 17 supported languages.
+
 ## v1.3.10 — 2026-10-09
 
 - **Native Hardware Step Counter (Samsung Health & Google Health Style)**:

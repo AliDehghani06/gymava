@@ -244,7 +244,8 @@ A release roughly every two weeks, each small and themed. The full plan is in
 
 | Release | Planned | Theme |
 |---|---|---|
-| v1.3.10 | Oct 2026 | Session queue and rotation |
+| v1.4.0 | Oct 2026 | Visual Gym Equipment, Multi-Location Profiles & AI Machine Integration |
+| v1.3.10 | Oct 2026 | Session queue, Solar Hijri, Athletic Lifestyle & Hardware Pedometer |
 | v1.3.11 | Nov 2026 | Programmes and phases |
 | v1.3.12–13 | Nov–Dec 2026 | Progression engine: AMRAP, %1RM, 5/3/1 |
 | v1.3.14 | Dec 2026 | Cardio, exercise alternatives, groups |

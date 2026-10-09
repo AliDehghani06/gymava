@@ -50,7 +50,7 @@ jobs:
 
       - name: Prepare APK Asset
         run: |
-          TAG_NAME="${GITHUB_REF_NAME:-v1.3.10}"
+          TAG_NAME="${GITHUB_REF_NAME:-v1.4.0}"
           mkdir -p release-assets
           APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           if [ -f "$APK_PATH" ]; then
