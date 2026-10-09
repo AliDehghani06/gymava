@@ -52,7 +52,10 @@ jobs:
         run: |
           TAG_NAME="${GITHUB_REF_NAME:-v1.4.0}"
           mkdir -p release-assets
-          APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" ! -name "*unsigned*" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          fi
           if [ -f "$APK_PATH" ]; then
             cp "$APK_PATH" "release-assets/Gymava-${TAG_NAME}.apk"
             cd release-assets

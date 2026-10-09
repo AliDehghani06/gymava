@@ -16,8 +16,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (file('gymava-release.jks').exists()) {
+                storeFile file('gymava-release.jks')
+                storePassword '***REDACTED***'
+                keyAlias '***REDACTED***'
+                keyPassword '***REDACTED***'
+                v1SigningEnabled true
+                v2SigningEnabled true
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // The barcode scanner's ML Kit library ships a native build for four CPU families.
