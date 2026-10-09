@@ -12,9 +12,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, getLang } from '../lib/i18n.js'
 import { DAYN } from '../lib/format.js'
 import { EXDB } from '../lib/exercises.js'
+import { activeProfile, ALL_EQUIPMENT } from '../lib/equipment.js'
 import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, CATEGORY_TEXT, appendChat } from '../lib/coach.js'
 import { requestPlan, disclosure } from '../lib/coach-api.js'
 import { DEMO } from '../lib/demo.js'
@@ -58,15 +59,23 @@ export default function CoachIntake() {
   const coachMode = useStore(s => s.coachLocal?.mode)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+  const isFa = getLang() === 'fa'
   const [needConsent] = useState(() => !editing && !hasConsent(S))
   const STEPS = [...(needConsent ? ['consent'] : []), 'goal', 'experience', 'days', 'length', 'equipment', 'limits', 'extras']
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [p, setP] = useState(() => ({
-    goal: null, experience: null, daysPerWeek: 3, preferredDays: [1, 3, 5],
-    sessionMin: 60, equipment: [], limitations: '', likes: '', dislikes: '', notes: '',
-    ...(S.coach?.profile || {})
-  }))
+  const [p, setP] = useState(() => {
+    const activeLoc = activeProfile(S)
+    const initialEq = (S.coach?.profile?.equipment !== undefined)
+      ? S.coach.profile.equipment
+      : (activeLoc?.equipment?.length ? [...activeLoc.equipment] : [])
+    return {
+      goal: null, experience: null, daysPerWeek: 3, preferredDays: [1, 3, 5],
+      sessionMin: 60, equipment: initialEq, limitations: '', likes: '', dislikes: '', notes: '',
+      ...(S.coach?.profile || {}),
+      equipment: initialEq
+    }
+  })
   const set = patch => setP(v => ({ ...v, ...patch }))
 
   if (!coachAvailable(config, user, { demo: DEMO, mobile: MOBILE, coachMode })) { nav('/home', { replace: true }); return null }
@@ -185,8 +194,58 @@ export default function CoachIntake() {
         <div className="ob-eyebrow">{t('Equipment')}</div>
         <h1 className="ob-h">{t('What can you train with?')}</h1>
         <p className="ob-p">{t('Pick everything you have access to. Leave it empty and the Coach will use the whole library.')}</p>
+
+        {(S.equipProfiles || []).length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div className="ob-sub" style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--label-2)' }}>
+              {isFa ? 'بارگذاری سریع از دستگاه‌های باشگاه شما:' : 'Quick load from your gym locations:'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {(S.equipProfiles || []).map(loc => {
+                const isSelected = loc.equipment?.length > 0 &&
+                  loc.equipment.every(e => p.equipment.includes(e)) &&
+                  p.equipment.length === loc.equipment.length
+                return (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    className={'chip' + (isSelected ? ' on' : '')}
+                    onClick={() => set({ equipment: [...loc.equipment] })}
+                    style={{ fontSize: 13 }}
+                  >
+                    <span>{loc.icon || '🏢'}</span>
+                    <span>{loc.name}</span>
+                    <span className="small dim" style={{ marginInlineStart: 4 }}>({loc.equipment.length})</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="ob-chips">
           {EQUIPMENT.map(e => <button key={e} className={'chip' + (p.equipment.includes(e) ? ' on' : '')} onClick={() => toggleEq(e)}>{t(e)}</button>)}
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button
+            type="button"
+            className="chip nocap"
+            style={{ fontSize: 12 }}
+            onClick={() => set({ equipment: [...ALL_EQUIPMENT] })}
+          >
+            {isFa ? 'انتخاب همه دستگاه‌ها' : 'Select all'}
+          </button>
+          {p.equipment.length > 0 && (
+            <button
+              type="button"
+              className="chip nocap"
+              style={{ fontSize: 12 }}
+              onClick={() => set({ equipment: [] })}
+            >
+              {isFa ? 'پاک کردن' : 'Clear'}
+            </button>
+          )}
         </div>
       </>}
 

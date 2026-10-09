@@ -450,4 +450,21 @@ describe('CoachIntake — the editor behind ?edit=1', () => {
     mount(); walkTo('Almost there'); cont()
     expect(mocks.S.coach.chat.map(m => m.kind)).toEqual(['text', 'intake'])
   })
+
+  it('loads equipment from saved location profile when clicked', () => {
+    mocks.S.equipProfiles = [
+      { id: 'loc1', name: 'Oxygen Gym', type: 'gym', icon: '🏢', equipment: ['dumbbell', 'barbell', 'cable'] }
+    ]
+    mocks.S.activeEquipId = 'loc1'
+    mocks.S.equipFilterOn = true
+
+    mount(); walkTo('Equipment')
+    const locBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Oxygen Gym'))
+    expect(locBtn).toBeTruthy()
+    act(() => locBtn.click())
+
+    walkTo('Almost there'); cont()
+    expect(mocks.S.coach.profile.equipment).toEqual(['dumbbell', 'barbell', 'cable'])
+  })
 })
+
