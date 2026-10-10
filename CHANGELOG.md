@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.4.2 — 2026-10-10
+
+- **Borderless Enlarged App Emblem (بهینه‌سازی لوگو و حذف کادر)**:
+  - Removed container card/squircle border completely. The emblem (metallic dumbbell + neon lime curved 'G') now sits directly on the obsidian background and is scaled up for high-impact visibility on mobile launchers.
+  - Regenerated all 74 adaptive, round, legacy icons and splash screens.
+- **Pure Standalone Mobile Experience (حذف ارجاعات و بنرهای مربوط به سرور)**:
+  - Completely bypassed mobile onboarding prompt on first launch, booting directly into local mode.
+  - Suppressed the "On this phone only — not connected to a server" banner on the home screen.
+  - Cleaned up server/sync pairing rows in Settings for a seamless standalone offline app experience.
+
 ## v1.4.1 — 2026-10-09
 
 - **Modern Minimal Visual Branding & App Icon (طراحی بصری مدرن و مینیمال و آیکون جدید)**:

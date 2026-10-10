@@ -94,7 +94,7 @@ export function connectionView(sync, { mobile = MOBILE, online = isOnline() } = 
         : { tone: 'bad', icon: 'lock', action: 'pair', line: t('The server refuses this phone'), banner: t('Your server no longer accepts this phone. Your changes are kept here.') }
     default:   // 'local': no server at all — chosen, so it is said quietly, but it is said
       return mobile
-        ? { tone: 'quiet', icon: 'lock', action: 'connect', line: t('On this phone only — not connected to a server'), banner: t('On this phone only — not connected to a server') }
+        ? { tone: 'quiet', icon: 'lock', action: null, line: t('On this phone only — not connected to a server'), banner: null }
         : { tone: 'quiet', icon: 'lock', action: canSignIn() ? 'signin' : null, line: t('Guest mode — data lives only in this browser.'), banner: t('Guest mode — data lives only in this browser.') }
   }
 }

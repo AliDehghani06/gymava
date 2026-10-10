@@ -1489,10 +1489,10 @@ export const useStore = create((set, get) => {
           failed({ status: 0, code: 'not-paired' }, { pending: true })
         } else get().setGuest(true)
         syncReminder(get().S)
-        // Only a genuinely first launch — nothing chosen yet and nothing to lose either — offers
-        // the choice. Picking local (even with no data yet) persists that choice below and this
-        // never asks again.
-        finishBoot({ needsMobileOnboarding: !remote && !hasData(get().S) })
+        if (!remote && !hasData(get().S)) {
+          chooseLocal()
+        }
+        finishBoot({ needsMobileOnboarding: false })
         return
       }
       // Demo build (GitHub Pages): no backend at all — seed once, stay in guest mode.
