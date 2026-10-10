@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4.3 — 2026-10-10
+
+- **Kinetic Logo Startup Motion & Energy Assembly (موشن گرافیک اختصاصی و لوگوموشن ورود به برنامه)**:
+  - Designed and implemented a high-performance, hardware-accelerated pure CSS/SVG intro motion (`<IntroSplash />`) rendering at 60/120 FPS with 0 external dependencies (<3KB).
+  - Dynamically builds the exact Gymava emblem: specular steel dumbbell bar reveal, dual heavy plates snap-in collision with radial shockwave and spark bursts, followed by high-voltage neon lime 'G' energy arcs and luminous GYMAVA wordmark reveal.
+  - Ultra-fast ~1.3s total duration with an ultra-smooth 280ms exit fade-out directly into the already preloaded dashboard.
+  - Interactive tap-to-skip support (120ms instant fade) for immediate access anytime.
+  - Comprehensive unit test suite covering vector rendering, automatic animation completion, and tap-to-skip handlers.
+
 ## v1.4.2 — 2026-10-10
 
 - **Borderless Enlarged App Emblem (بهینه‌سازی لوگو و حذف کادر)**:

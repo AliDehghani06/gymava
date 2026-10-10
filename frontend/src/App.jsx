@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
@@ -16,6 +16,7 @@ import { syncPushSubscription } from './lib/push.js'
 import { MOBILE } from './lib/mobile.js'
 import { exitWorkoutEdit, startFlow } from './sheets.jsx'
 import Icon from './components/Icon.jsx'
+import IntroSplash from './components/IntroSplash.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
@@ -61,6 +62,7 @@ function applyPrefs(theme, accent) {
 }
 
 function Shell() {
+  const [showSplash, setShowSplash] = useState(true)
   const navigate = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
@@ -161,15 +163,15 @@ function Shell() {
 
   const authed = user || isGuest
   if (!ready && !authed) return (
-    <div id="app">
-      <div style={{ paddingTop: '44vh', display: 'flex', justifyContent: 'center', fontSize: 34, color: 'var(--label-3)' }}>
-        <Icon name="dumbbell" />
-      </div>
-    </div>
+    <>
+      {showSplash && <IntroSplash onFinish={() => setShowSplash(false)} />}
+      <div id="app" />
+    </>
   )
 
   return (
     <>
+      {showSplash && <IntroSplash onFinish={() => setShowSplash(false)} />}
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className="vfade" key={loc.pathname}>
