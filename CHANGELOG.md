@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4.4 — 2026-10-11
+
+- **Restored Exact Original 3D Volumetric Lime 'G' & Stepped Dumbbell Emblem (اصلاح دقیق و بی‌نقص آیکون اپلیکیشن)**:
+  - 100% restored the original beloved 3D volumetric electric lime green (`#a3e635`) curved 'G' letterform with its smooth aerodynamic bevels and highlights, exactly matching the user-approved design.
+  - 100% restored the precision multi-tier stepped metallic disc dumbbell with cylindrical specular shaft.
+  - Completely removed the outer squircle card, frame, and background borders — the emblem now floats directly and cleanly on the deep obsidian dark background (`#0b0d12`).
+  - Scaled up and enlarged the central emblem to 700px diameter for prominent, high-impact visibility on all mobile home screens and launcher styles (circular, squircle, teardrop).
+  - Fully regenerated all 74 Android platform icons (adaptive foregrounds, legacy icons, round icons, mipmaps, and splash screens), 7 iOS asset sets, PWA manifests, and web icons.
+
 ## v1.4.3 — 2026-10-10
 
 - **Kinetic Logo Startup Motion & Energy Assembly (موشن گرافیک اختصاصی و لوگوموشن ورود به برنامه)**:
