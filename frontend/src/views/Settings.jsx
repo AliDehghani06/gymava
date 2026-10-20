@@ -853,6 +853,7 @@ function NotificationsCard({ S, update, toast }) {
 // this card only owns the OS permission prompt when the switch turns on.
 function MobileReminderCard({ S, update, toast }) {
   const setReminder = patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })
+  const setEveningReminder = patch => update(s => { s.eveningReminder = { ...(s.eveningReminder || DEF.eveningReminder), ...patch } })
   const toggle = async () => {
     const on = !S.reminder?.on
     if (on) {
@@ -861,9 +862,21 @@ function MobileReminderCard({ S, update, toast }) {
     }
     setReminder({ on })
   }
+  const toggleEvening = async () => {
+    const on = !S.eveningReminder?.on
+    if (on) {
+      const ok = await syncReminder({ ...S, eveningReminder: { ...(S.eveningReminder || DEF.eveningReminder), on: true } }, true)
+      if (!ok) { toast(t('Could not change notification settings')); return }
+    }
+    setEveningReminder({ on })
+  }
+  const footerParts = []
+  if (S.reminder?.on) footerParts.push(t('Reminds you at this time on days that have a routine planned.'))
+  if (S.eveningReminder?.on) footerParts.push(t('Reminds you every night to log sleep, protein, and daily habits.'))
+
   return (
     <Section title={t('Notifications')}
-      footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') : null}>
+      footer={footerParts.join(' ') || null}>
       <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
         <Switch checked={!!S.reminder?.on} onChange={toggle} />
       </Row>
@@ -871,6 +884,15 @@ function MobileReminderCard({ S, update, toast }) {
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => setReminder({ time: e.target.value })} />
+        </Row>
+      )}
+      <Row icon="moon" iconTint="var(--indigo)" title={t('Nightly review reminder')} subtitle={t('Sleep, protein, and manual daily tracking')}>
+        <Switch checked={!!S.eveningReminder?.on} onChange={toggleEvening} />
+      </Row>
+      {S.eveningReminder?.on && (
+        <Row icon="clock" iconTint="var(--purple)" title={t('Nightly review time')}>
+          <input type="time" className="timef" value={S.eveningReminder?.time || DEF.eveningReminder.time}
+            onChange={e => setEveningReminder({ time: e.target.value })} />
         </Row>
       )}
     </Section>
@@ -934,6 +956,17 @@ function PushCard({ S, update, toast }) {
         <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), time: e.target.value, tz: localTZ() } })} />
+        </Row>
+      )}
+      {on && (
+        <Row icon="moon" iconTint="var(--indigo)" title={t('Nightly review reminder')} subtitle={t('Sleep, protein, and manual daily tracking')}>
+          <Switch checked={!!S.eveningReminder?.on} onChange={() => update(s => { s.eveningReminder = { ...(s.eveningReminder || DEF.eveningReminder), on: !s.eveningReminder?.on } })} />
+        </Row>
+      )}
+      {on && S.eveningReminder?.on && (
+        <Row icon="clock" iconTint="var(--purple)" title={t('Nightly review time')}>
+          <input type="time" className="timef" value={S.eveningReminder?.time || DEF.eveningReminder.time}
+            onChange={e => update(s => { s.eveningReminder = { ...(s.eveningReminder || DEF.eveningReminder), time: e.target.value } })} />
         </Row>
       )}
     </Section>

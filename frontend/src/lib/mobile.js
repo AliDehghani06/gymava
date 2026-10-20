@@ -101,6 +101,7 @@ export async function saveRemoteFile(data) {
 // unbounded notification list. The next sync cancels and replaces this whole window.
 export const REMINDER_WINDOW_DAYS = 60
 const REMINDER_ID_BASE = 1000
+export const EVENING_REMINDER_ID_BASE = 2000
 const LEGACY_REMINDER_IDS = Array.from({ length: 7 }, (_, d) => ({ id: 100 + d }))
 
 // Pure date expansion for the native reminder. `now` is injectable so the calendar boundary,
@@ -137,23 +138,50 @@ export function buildReminderNotifications(S, now = new Date()) {
   return notifications
 }
 
-// (Re)schedule the workout-day reminder: one one-off notification per future calendar date in
-// the bounded window. Cheap enough to run after any state change — the plan or the reminder time
-// may just have been edited. `interactive` gates the OS permission prompt to the Settings toggle;
-// a background resync never pops a dialog.
+// Evening review reminder: prompts the user to log last night's sleep, today's protein and habits.
+export function buildEveningReminderNotifications(S, now = new Date()) {
+  const er = S?.eveningReminder
+  if (!er?.on) return []
+  const [hour, minute] = (er.time || '21:30').split(':').map(Number)
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return []
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  const notifications = []
+  for (let offset = 0; offset < REMINDER_WINDOW_DAYS; offset++) {
+    const day = new Date(date)
+    day.setDate(date.getDate() + offset)
+    const at = new Date(day)
+    at.setHours(hour, minute, 0, 0)
+    if (at <= now) continue
+    notifications.push({
+      id: EVENING_REMINDER_ID_BASE + offset,
+      title: t('Daily Review'),
+      body: t('Time to log last night’s sleep, protein, and daily habits!'),
+      schedule: { at, allowWhileIdle: true },
+    })
+  }
+  return notifications
+}
+
+// (Re)schedule the workout-day reminder and evening review reminder:
+// Bounded window of one-off notifications for future dates.
 export async function syncReminder(S, interactive = false) {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
     await LocalNotifications.cancel({ notifications: [
       ...LEGACY_REMINDER_IDS,
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
+      ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: EVENING_REMINDER_ID_BASE + d })),
     ] }).catch(() => {})
     const r = S.reminder
-    if (!r?.on) return true
+    const er = S.eveningReminder
+    if (!r?.on && !er?.on) return true
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') return false
-    const notifications = buildReminderNotifications(S)
+    const notifications = [
+      ...buildReminderNotifications(S),
+      ...buildEveningReminderNotifications(S),
+    ]
     if (notifications.length) await LocalNotifications.schedule({ notifications })
     return true
   } catch (e) { return false }
@@ -287,13 +315,21 @@ async function pruneAutoBackups({ Filesystem, Directory }, written) {
 // Hardware step sensor (Samsung Health / Google Health style hardware step counter).
 // Connects to the native StepSensor plugin registered in MainActivity.java.
 export async function getNativeStepStatus() {
-  if (!MOBILE) return { available: false, hasPermission: false, steps: 0 }
+  if (!MOBILE) return { available: false, hasPermission: false, steps: 0, backgroundTracking: false, history: {} }
   try {
     const { registerPlugin } = await import('@capacitor/core')
     const StepSensor = registerPlugin('StepSensor')
-    return await StepSensor.getStepStatus()
+    const res = await StepSensor.getStepStatus()
+    return {
+      available: !!res?.available,
+      hasPermission: !!res?.hasPermission,
+      steps: typeof res?.steps === 'number' ? res.steps : 0,
+      backgroundTracking: !!res?.backgroundTracking,
+      isServiceRunning: !!res?.isServiceRunning,
+      history: res?.history || {},
+    }
   } catch (e) {
-    return { available: false, hasPermission: false, steps: 0 }
+    return { available: false, hasPermission: false, steps: 0, backgroundTracking: false, history: {} }
   }
 }
 
@@ -314,9 +350,39 @@ export async function getNativeTodaySteps() {
     const { registerPlugin } = await import('@capacitor/core')
     const StepSensor = registerPlugin('StepSensor')
     const res = await StepSensor.getTodaySteps()
+    if (res && typeof res.steps === 'number') {
+      return {
+        steps: res.steps,
+        history: res.history || {},
+      }
+    }
     return typeof res?.steps === 'number' ? res.steps : null
   } catch (e) {
     return null
+  }
+}
+
+export async function setNativeBackgroundTracking(enabled) {
+  if (!MOBILE) return false
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    const res = await StepSensor.setBackgroundTracking({ enabled: !!enabled })
+    return !!res?.enabled
+  } catch (e) {
+    return false
+  }
+}
+
+export async function requestNativeIgnoreBatteryOptimization() {
+  if (!MOBILE) return false
+  try {
+    const { registerPlugin } = await import('@capacitor/core')
+    const StepSensor = registerPlugin('StepSensor')
+    const res = await StepSensor.requestIgnoreBatteryOptimization()
+    return !!res?.requested
+  } catch (e) {
+    return false
   }
 }
 

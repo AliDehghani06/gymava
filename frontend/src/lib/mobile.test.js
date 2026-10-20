@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isoOf } from './format.js'
-import { buildReminderNotifications } from './mobile.js'
+import { buildEveningReminderNotifications, buildReminderNotifications } from './mobile.js'
 
 const push = { id: 'push', name: 'Push' }
 const pull = { id: 'pull', name: 'Pull' }
@@ -73,5 +73,29 @@ describe('buildReminderNotifications', () => {
     const now = new Date(2026, 5, 1, 7, 0)
     const n = buildReminderNotifications(state({ week: { 1: ['push', 'pull', 'legs'] } }), now)[0]
     expect(n.body).toContain('3 routines')
+  })
+})
+
+describe('buildEveningReminderNotifications', () => {
+  it('returns empty list if evening reminder is disabled', () => {
+    const now = new Date(2026, 5, 1, 10, 0)
+    expect(buildEveningReminderNotifications({ eveningReminder: { on: false, time: '21:30' } }, now)).toEqual([])
+    expect(buildEveningReminderNotifications({}, now)).toEqual([])
+  })
+
+  it('schedules evening reviews for future dates', () => {
+    const now = new Date(2026, 5, 1, 20, 0) // 8 PM
+    const notifs = buildEveningReminderNotifications({ eveningReminder: { on: true, time: '21:30' } }, now)
+    expect(notifs.length).toBeGreaterThan(0)
+    expect(notifs[0].schedule.at.getHours()).toBe(21)
+    expect(notifs[0].schedule.at.getMinutes()).toBe(30)
+    expect(iso(notifs[0].schedule.at)).toBe(iso(now))
+  })
+
+  it('skips today if evening reminder time has already passed', () => {
+    const now = new Date(2026, 5, 1, 22, 0) // 10 PM
+    const notifs = buildEveningReminderNotifications({ eveningReminder: { on: true, time: '21:30' } }, now)
+    expect(notifs.length).toBeGreaterThan(0)
+    expect(iso(notifs[0].schedule.at)).toBe(iso(new Date(2026, 5, 2)))
   })
 })
