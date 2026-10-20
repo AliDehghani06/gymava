@@ -88,18 +88,18 @@
 
 /* --- Neon "G" Arc Draw Animation --- */
 .intro-neon-arc {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  animation: drawNeonArc 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: 0.44s;
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: drawNeonArc 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.38s;
   will-change: stroke-dashoffset;
 }
 
 .intro-neon-core {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  animation: drawNeonArc 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: 0.46s;
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: drawNeonArc 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.40s;
 }
 
 /* --- Wordmark Reveal --- */
@@ -161,7 +161,7 @@
 }
 
 @keyframes drawNeonArc {
-  0% { stroke-dashoffset: 320; }
+  0% { stroke-dashoffset: 500; }
   100% { stroke-dashoffset: 0; }
 }
 

@@ -122,51 +122,32 @@ export default function IntroSplash({ onFinish }) {
             </g>
           </g>
 
-          {/* Neon "G" Outer Energy Arc (Top Arc) */}
+          {/* Complete Neon "G" Contour (Full outer curve + inward crossbar) */}
           <path
             className="intro-neon-arc"
-            d="M 68 84 A 64 64 0 0 1 172 84"
+            d="M 164 68 A 68 68 0 1 0 188 120 L 126 120"
             fill="none"
             stroke="#a3e635"
-            strokeWidth="14"
-            strokeLinecap="round"
-            filter="url(#neonLimeFilter)"
-          />
-          <path
-            className="intro-neon-core"
-            d="M 68 84 A 64 64 0 0 1 172 84"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            opacity="0.85"
-          />
-
-          {/* Neon "G" Bottom Arc & Inward Spur */}
-          <path
-            className="intro-neon-arc"
-            d="M 68 157 A 64 64 0 0 0 184 120 L 138 120"
-            fill="none"
-            stroke="#a3e635"
-            strokeWidth="14"
+            strokeWidth="13"
             strokeLinecap="round"
             strokeLinejoin="round"
             filter="url(#neonLimeFilter)"
           />
           <path
             className="intro-neon-core"
-            d="M 68 157 A 64 64 0 0 0 184 120 L 138 120"
+            d="M 164 68 A 68 68 0 1 0 188 120 L 126 120"
             fill="none"
             stroke="#ffffff"
             strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.85"
+            opacity="0.9"
           />
 
           {/* Contact Spark Flash Points */}
-          <circle className="intro-spark" cx="80" cy="155" r="5" fill="#a3e635" />
-          <circle className="intro-spark" cx="160" cy="85" r="5" fill="#ffffff" />
+          <circle className="intro-spark" cx="126" cy="120" r="5" fill="#ffffff" />
+          <circle className="intro-spark" cx="188" cy="120" r="5" fill="#a3e635" />
+          <circle className="intro-spark" cx="52" cy="120" r="4.5" fill="#a3e635" />
         </svg>
 
         {/* Wordmark */}
