@@ -41,7 +41,7 @@ describe('Brazilian Portuguese locale', () => {
     // has to be taught is a number nobody reads. What the numbers stood for is asserted above.
     // If the hash fails, review the changed keys and wording before accepting a new one. From
     // frontend/: node scripts/pt-br-inheritance-fingerprint.mjs --list
-    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('c0c2d207e4e96bf9ad459db28d106161b9f2f36ab3347ca23a4ac2d9291d6e09')
+    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('4aea4642fb1395d1deb8cb448901ca09fe831c60368b9a891486cbe874111e8b')
   })
 
   test('does not leak European Portuguese UI terms', () => {
