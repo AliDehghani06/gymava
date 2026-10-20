@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.5.0 — 2026-10-20
+
+- **Comprehensive Persian Exercise Catalog & Bilingual Search (بانک جامع فارسی حرکات ورزشی و جستجوی دوزبانه)**:
+  - Curated and translated all 1,324 movements in the built-in exercise database (EXDB) using authentic Iranian bodybuilding terminology and federation standards (پرس سینه، ددلیفت رومانیایی، هاگ اسکات، اسکات بلغاری، زیربغل قایقی، نشر خم، جلو بازو لاری، پشت بازو اسکال کراشر، دیپ و...).
+  - Integrated `'fa'` into `EXERCISE_NAME_LANGS` with first-class bilingual display (Persian title followed by English in parentheses) and dual-language search index.
+  - Added dedicated test suite `fa-exercise-names.test.js` asserting 100% catalog coverage, stance/equipment preserving rules, and search text invariants.
+- **Complete Persian Localization for Dashboard & Lifestyle Tracking (فارسی‌سازی کامل داشبورد، تنظیمات و بخش‌های سلامت)**:
+  - Translated all remaining English keys across Home, Settings, and lifestyle sheets (hydration tracker, athletic readiness & sleep recovery, nutrition & macros, body circumferences & US Navy body fat formula, and daily step counter).
+  - Synchronized all 17 supported language packs, passing the strict `check-locales` validator with 1,870 keys per locale.
+- **Persistent Background Pedometer & Hardware Sensor Resilience (گام‌شمار پس‌زمینه پایدار و بدون قطعی)**:
+  - Upgraded Android native foreground `StepService` with `onTaskRemoved` watchdog leveraging `AlarmManager` to instantly revive step counting when swiped from Recents or dismissed by the system.
+  - Enabled hardware wake-up step sensor (`Sensor.TYPE_STEP_COUNTER, true`) with 60-second FIFO hardware batching to maintain step tracking during deep sleep (Doze mode) without battery drain.
+  - Added auto-prompt on mobile launch to grant physical activity tracking out-of-the-box.
+- **Customizable Nightly Review Reminder (یادآور بررسی شبانه با ساعت دلخواه کاربر)**:
+  - Added user-configurable evening reminder to prompt for logging last night's sleep, today's protein intake, and manual daily tracking habits.
+  - Built-in time picker and toggle switch in Settings for both native mobile and Web Push.
+- **Perfected IntroSplash Emblem & Neon Kinetic Motion (تکمیل کانتور آیکون G در اسپلش ورودی)**:
+  - Redesigned the neon 'G' SVG vector into a continuous, perfectly balanced curve enclosing the metallic dumbbell with a refined inward crossbar and synchronized spark bursts.
+
 ## v1.4.4 — 2026-10-11
 
 - **Restored Exact Original 3D Volumetric Lime 'G' & Stepped Dumbbell Emblem (اصلاح دقیق و بی‌نقص آیکون اپلیکیشن)**:
