@@ -1,7 +1,14 @@
 // Daily steps, NEAT (Non-Exercise Activity Thermogenesis), and active distance tracking for Gymava.
 // 100% offline-first, local-first, date-keyed (YYYY-MM-DD).
 
-import { getNativeStepStatus, requestNativeStepPermission, getNativeTodaySteps, startNativeStepListener } from './mobile.js'
+import {
+  getNativeStepStatus,
+  requestNativeStepPermission,
+  getNativeTodaySteps,
+  startNativeStepListener,
+  setNativeBackgroundTracking,
+  requestNativeIgnoreBatteryOptimization,
+} from './mobile.js'
 import { todayISO } from './format.js'
 
 export const DEFAULT_STEP_TARGET = 10000
@@ -86,16 +93,34 @@ export function recentStepHistory(st, days = 7) {
 }
 
 /**
- * Synchronizes today's step count with the hardware step sensor (Samsung/Google Health style).
+ * Synchronizes today's step count and any historical dates recorded in the background.
  * Takes the maximum between existing recorded steps and the hardware sensor reading,
  * so manual additions or sensor counts are never lost.
  */
 export async function syncSensorSteps(updateStore) {
   try {
-    const sensorSteps = await getNativeTodaySteps()
+    const res = await getNativeTodaySteps()
+    if (!res) return null
+    const sensorSteps = typeof res === 'number' ? res : res.steps
+    const history = typeof res === 'object' ? res.history : null
+
     if (typeof sensorSteps === 'number' && sensorSteps >= 0 && typeof updateStore === 'function') {
       const today = todayISO()
       updateStore(s => {
+        // Sync historical background days
+        if (history && typeof history === 'object') {
+          for (const [date, hSteps] of Object.entries(history)) {
+            if (date && typeof hSteps === 'number' && hSteps > 0 && date !== today) {
+              const cur = s.stepLog?.[date]
+              const currentSteps = typeof cur === 'number' ? cur : (cur?.steps || 0)
+              if (hSteps > currentSteps) {
+                s.stepLog = setStepsForDay(s, date, hSteps)
+              }
+            }
+          }
+        }
+
+        // Sync today
         const cur = s.stepLog?.[today]
         const currentSteps = typeof cur === 'number' ? cur : (cur?.steps || 0)
         if (sensorSteps > currentSteps) {
@@ -110,4 +135,11 @@ export async function syncSensorSteps(updateStore) {
   return null
 }
 
-export { getNativeStepStatus, requestNativeStepPermission, getNativeTodaySteps, startNativeStepListener }
+export {
+  getNativeStepStatus,
+  requestNativeStepPermission,
+  getNativeTodaySteps,
+  startNativeStepListener,
+  setNativeBackgroundTracking,
+  requestNativeIgnoreBatteryOptimization,
+}

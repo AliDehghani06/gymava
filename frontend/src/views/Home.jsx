@@ -16,7 +16,7 @@ import {
   getSleepForDay, calcReadinessScore, readinessStatus, DEFAULT_SLEEP_TARGET, QUALITY_LABELS
 } from '../lib/readiness.js'
 import { getNutritionForDay, calcMacroProgress, DEFAULT_MACROS, addQuickMacro } from '../lib/nutrition.js'
-import { getStepsForDay, stepProgress, DEFAULT_STEP_TARGET, addSteps, syncSensorSteps } from '../lib/steps.js'
+import { getStepsForDay, stepProgress, DEFAULT_STEP_TARGET, addSteps, syncSensorSteps, getNativeStepStatus, requestNativeStepPermission } from '../lib/steps.js'
 import { onAppActive } from '../lib/mobile.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
@@ -35,6 +35,13 @@ export default function Home() {
   useEffect(() => {
     syncSensorSteps(update)
     onAppActive(() => syncSensorSteps(update))
+    getNativeStepStatus().then(st => {
+      if (st?.available && !st?.hasPermission) {
+        requestNativeStepPermission().then(res => {
+          if (res?.granted) syncSensorSteps(update)
+        }).catch(() => {})
+      }
+    }).catch(() => {})
   }, [update])
 
   const today = new Date()

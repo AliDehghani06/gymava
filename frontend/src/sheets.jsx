@@ -37,7 +37,8 @@ import {
 import {
   DEFAULT_STEP_TARGET, calcStepMetrics, getStepsForDay, setStepsForDay,
   addSteps, stepProgress, recentStepHistory,
-  syncSensorSteps, getNativeStepStatus, requestNativeStepPermission, startNativeStepListener
+  syncSensorSteps, getNativeStepStatus, requestNativeStepPermission, startNativeStepListener,
+  requestNativeIgnoreBatteryOptimization
 } from './lib/steps.js'
 import { nav } from './lib/nav.js'
 import { buildStarterPlan, starterPlanDays, starterPlanOptions } from './lib/starter.js'
@@ -1408,12 +1409,25 @@ function StepsSheet({ close }) {
       sensorStatus?.hasPermission ? (
         <div className="card" style={{ marginBottom: 14, padding: '10px 14px', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
           <div className="row space-between" style={{ alignItems: 'center' }}>
-            <div className="row" style={{ gap: 8, fontSize: 13, color: 'var(--green)', fontWeight: 600 }}>
-              <Icon name="check" style={{ fontSize: 15 }} />
-              <span>{t('Hardware sensor active')}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <div className="row" style={{ gap: 8, fontSize: 13, color: 'var(--green)', fontWeight: 600 }}>
+                <Icon name="check" style={{ fontSize: 15 }} />
+                <span>{t('Hardware sensor active')}</span>
+              </div>
+              <span className="small muted" style={{ fontSize: 11 }}>
+                {t('Background step tracking is active')}
+              </span>
             </div>
-            <Button size="sm" variant="ghost" onClick={onSyncSensor} style={{ height: 28, fontSize: 12 }}>
-              {t('Sync')}
+            <div className="row" style={{ gap: 6 }}>
+              <Button size="sm" variant="ghost" onClick={onSyncSensor} style={{ height: 28, fontSize: 12 }}>
+                {t('Sync')}
+              </Button>
+            </div>
+          </div>
+          <div className="row space-between" style={{ alignItems: 'center', marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(34,197,94,0.15)', fontSize: 12 }}>
+            <span className="muted">{t('Keep tracking when app is closed')}</span>
+            <Button size="sm" variant="ghost" onClick={() => requestNativeIgnoreBatteryOptimization()} style={{ height: 24, fontSize: 11, padding: '0 8px' }}>
+              {t('Battery settings')}
             </Button>
           </div>
         </div>

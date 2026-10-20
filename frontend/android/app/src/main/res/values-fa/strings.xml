@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="step_channel_name">گام‌شمار</string>
+    <string name="step_channel_desc">شمارش گام‌ها و فعالیت روزانه در پس‌زمینه.</string>
+    <string name="step_notification_title">گام‌های امروز</string>
+    <string name="step_notification_text">%1$s گام امروز • %2$s کیلومتر</string>
+</resources>

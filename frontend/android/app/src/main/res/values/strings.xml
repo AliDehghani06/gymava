@@ -8,4 +8,8 @@
     <string name="rest_channel_name">Rest timer</string>
     <string name="rest_quiet_channel_name">Rest timer, without vibration</string>
     <string name="rest_channel_desc">Rest between sets, in the notification shade. The lock screen shows it only when notifications are allowed there.</string>
+    <string name="step_channel_name">Step counter</string>
+    <string name="step_channel_desc">Daily steps and activity tracking in the background.</string>
+    <string name="step_notification_title">Daily Steps</string>
+    <string name="step_notification_text">%1$s steps today • %2$s km</string>
 </resources>
