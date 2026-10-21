@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.6.0 — 2026-10-21
+
+- **Selective AI Coach Data Transmission & Smart Request Form (انتخاب اطلاعات ارسالی به مربی هوشمند و فرم درخواست ساختاریافته)**:
+  - Added granular category toggles allowing lifters to selectively transmit data categories (`plan`, `training`, `bodyweight`, `measurements`, `notes`, `limitations`, `profile`, `prefs`) to the AI Coach.
+  - Introduced prioritized modal request sheet (`CoachRequestSheet`) structuring data into 3 priority tiers: Core Priority (profile, routines, logged training), Biometrics (weight history, body circumferences, body fat %), and Qualitative/Safety (session & exercise notes, fatigue ratings, injury limitations).
+  - Empty section guard: automatically detects empty or unrecorded data, disables unfilled switches, and provides instant-fill action triggers (Log Weight, Log Measurements, Complete Profile).
+  - Added gear settings button in chat composer and dedicated shortcut chip in CoachChat.
+- **Comprehensive Solar Hijri (Shamsi) Calendar & Saturday Week-Start (تقویم کامل شمسی و شروع هفته از شنبه)**:
+  - Full Shamsi date rendering across Home dashboard headers, day numbers, date formatters, and calendar pickers (`fmtJalali`).
+  - Native Saturday-first week ordering for Jalali calendar mode across dashboard weekly bars, routine scheduling, and muscle balance views while preserving explicit Sunday/Monday preferences.
+  - Multi-source local storage recovery ensuring workouts, routines, and historical logs are strictly safeguarded across mobile updates and version migrations.
+- **Past Workout Logging & Retroactive Session Support (امکان ثبت تمرینات انجام‌شده در روزهای گذشته)**:
+  - Enabled logging completed workouts for past dates directly from the Calendar sheet, DayOverride view, and WorkoutDetail screen.
+  - Support for custom date selection in body measurements sheet (`MeasurementsSheet`), enabling retroactive logging of body circumferences and US Navy body fat calculations.
+- **Engine Rolling-Window Hiatus Anchoring (تثبیت هوشمند بازه زمانی تحلیل تمرینات برای بازگشت پس از وقفه)**:
+  - Anchors review and cohort analysis windows to the latest logged workout when an athlete returns after a hiatus, ensuring historical training blocks are accurately evaluated.
+
 ## v1.5.0 — 2026-10-20
 
 - **Comprehensive Persian Exercise Catalog & Bilingual Search (بانک جامع فارسی حرکات ورزشی و جستجوی دوزبانه)**:
