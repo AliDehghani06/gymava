@@ -68,13 +68,12 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const user = guard(req, res); if (!user) return;
       const body = await readBody(req);
       try {
-        // The admin's configured length is the real limit; jobs.enqueue is where it is actually
-        // enforced (it is the one place that already loads config for every job). This slice is
-        // only a sanity ceiling so an oversized string is not carried further than it has to be.
         const job = jobs.enqueue(user.id, {
           kind: 'create',
           intake: body.intake || null,
           lang: body.lang,
+          categories: body.categories,
+          note: body.note ? String(body.note).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null,
           refine: body.refine ? String(body.refine).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null
         });
         json(res, 202, { job });
@@ -88,6 +87,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
         const job = jobs.enqueue(user.id, {
           kind: 'review',
           lang: body.lang,
+          categories: body.categories,
           note: body.note ? String(body.note).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null
         });
         json(res, 202, { job });
@@ -99,7 +99,13 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const user = guard(req, res); if (!user) return;
       const body = await readBody(req);
       try {
-        const job = jobs.enqueue(user.id, { kind: 'debrief', lang: body.lang, workoutId: body.workoutId ? String(body.workoutId).slice(0, 40) : null });
+        const job = jobs.enqueue(user.id, {
+          kind: 'debrief',
+          lang: body.lang,
+          categories: body.categories,
+          note: body.note ? String(body.note).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null,
+          workoutId: body.workoutId ? String(body.workoutId).slice(0, 40) : null
+        });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }
     },

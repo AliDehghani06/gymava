@@ -17,6 +17,7 @@ import { DAYN } from '../lib/format.js'
 import { EXDB } from '../lib/exercises.js'
 import { activeProfile, ALL_EQUIPMENT } from '../lib/equipment.js'
 import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, CATEGORY_TEXT, appendChat } from '../lib/coach.js'
+import { DATA_CATEGORIES } from '../../../api/coach/core/categories.js'
 import { requestPlan, disclosure } from '../lib/coach-api.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
@@ -305,7 +306,7 @@ function Consent({ onAgree, onDecline }) {
     <p className="ob-p">{t('It designs your plan from a few answers and adjusts it from what you actually log. It never changes anything without your say-so, and you can undo every change.')}</p>
     <div className="ob-sub" style={{ marginTop: 0 }}>{t('What it reads')}</div>
     <div className="ob-consent">
-      {(info?.categories || Object.keys(CATEGORY_TEXT)).map(k => {
+      {(info?.categories || DATA_CATEGORIES).map(k => {
         const [title, sub] = CATEGORY_TEXT[k] || [k, '']
         return <div key={k} className="ob-consent-row"><Icon name="check" /><div><b>{t(title)}</b><span>{t(sub)}</span></div></div>
       })}

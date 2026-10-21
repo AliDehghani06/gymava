@@ -11,3 +11,14 @@ export const DATA_CATEGORIES = Object.freeze([
   'profile',     // the intake answers you gave the Coach, including any limitations
   'prefs'        // unit, language, effort scale
 ]);
+
+export const ALL_SELECTABLE_CATEGORIES = Object.freeze([
+  'plan',
+  'training',
+  'bodyweight',
+  'measurements',
+  'notes',
+  'limitations',
+  'profile',
+  'prefs'
+]);

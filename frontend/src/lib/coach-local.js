@@ -88,14 +88,14 @@ export async function localStatus() {
   return { job, pending: (await loadCoachDevice()).pending || null, cap: await capState(), lastError, last }
 }
 
-export const localReview = (S, note) => start(S, 'review', { note: note ? String(note).slice(0, 1000) : null })
-export const localPlan = (S, intake) => start(S, 'create', { intake: intake || null })
-export const localRefine = async (S, text) => {
+export const localReview = (S, note, opts = {}) => start(S, 'review', { note: note ? String(note).slice(0, 1000) : null, categories: opts.categories })
+export const localPlan = (S, intake, opts = {}) => start(S, 'create', { intake: intake || null, note: opts.note, categories: opts.categories })
+export const localRefine = async (S, text, opts = {}) => {
   const d = await loadCoachDevice()
   const pendingCreate = d.pending && d.pending.kind === 'create' ? d.pending : null
-  return start(S, 'create', { refine: String(text || '').slice(0, 1000), previous: pendingCreate?.bundle || null, iteration: (pendingCreate?.iteration || 1) + 1 })
+  return start(S, 'create', { refine: String(text || '').slice(0, 1000), previous: pendingCreate?.bundle || null, iteration: (pendingCreate?.iteration || 1) + 1, categories: opts.categories })
 }
-export const localDebrief = (S, workoutId) => start(S, 'debrief', { workoutId: workoutId || null })
+export const localDebrief = (S, workoutId, opts = {}) => start(S, 'debrief', { workoutId: workoutId || null, note: opts.note, categories: opts.categories })
 export async function localResolve() { await saveCoachDevice({ pending: null }); return { ok: true } }
 export async function localForget() { job = null; lastError = null; await saveCoachDevice({ pending: null, daily: null }); return { ok: true } }
 
@@ -143,6 +143,7 @@ async function run(S, kind, opts, d, adapter) {
   const key = await getApiKey()
   const payload = payloadLib.build(S, {
     handle: await handle(), kind, intake: opts.intake, note: opts.note, refine: opts.refine, previous: opts.previous, workoutId: opts.workoutId,
+    categories: opts.categories,
     lang: getLang()   // what the app shows, which a profile that never picked a language does not store (#303)
   })
   const attempt = await runPipeline({

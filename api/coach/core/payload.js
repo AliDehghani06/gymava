@@ -269,10 +269,18 @@ const effortOf = S => {
 const iso = d => d.toISOString().slice(0, 10);
 
 export function reviewWindow(S, since) {
-  const all = (S.workouts || []).filter(w => w && w.d);
+  const all = (S.workouts || []).filter(w => w && day(w.d));
+  if (!all.length) return [];
   const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
   const cutoff = iso(cutoffDate);
-  const from = since && since > cutoff ? since : cutoff;
+  const latest = day(all[all.length - 1].d);
+  const effectiveCutoff = (latest && latest < cutoff) ? (() => {
+    const d = new Date(latest + 'T12:00:00');
+    if (!Number.isFinite(d.getTime())) return cutoff;
+    d.setDate(d.getDate() - MAX_WEEKS * 7);
+    return iso(d);
+  })() : cutoff;
+  const from = since && since > effectiveCutoff ? since : effectiveCutoff;
   return all.filter(w => w.d >= from).slice(-MAX_SESSIONS);
 }
 
@@ -383,18 +391,21 @@ function compactWorkout(w) {
 }
 
 /** One workout, reduced to what a coach reads. */
-function cleanWorkout(w) {
+function cleanWorkout(w, includeNotes = true) {
+  const note = includeNotes ? (w.note || w.notes || null) : null;
+  const rating = includeNotes ? (w.rating ?? w.feeling ?? null) : null;
   return {
     d: day(w.d),
     name: word(w.name, NAME_MAX),
     minutes: w.end && w.start ? Math.round((w.end - w.start) / 60000) : null,
-    ...(w.rating ? { rating: typeof w.rating === 'number' ? w.rating : text(String(w.rating), 20) } : {}),
-    ...(w.note ? { note: String(w.note).slice(0, 300) } : {}),
+    ...(rating ? { rating: typeof rating === 'number' ? rating : text(String(rating), 20) } : {}),
+    ...(note ? { note: text(String(note), 300) } : {}),
     prs: list(w.prs).length,
     entries: entriesOf(w).map(en => ({
       id: ident(en.id),
       name: libraryName(en.id),
       target: targetOf(en),
+      ...(includeNotes && en.note ? { note: text(String(en.note), 150) } : {}),
       sets: setsOf(en).map(cleanSet)
     }))
   };
@@ -405,6 +416,20 @@ function weighIns(S, from, to) {
   return list(S.bodyweight)
     .map(b => ({ d: day(b?.d), w: num(b?.w) }))
     .filter(b => b.d && b.w !== undefined && (!from || b.d >= from) && (!to || b.d <= to));
+}
+
+/** The body measurements series, each record bounded. */
+export function cleanMeasurements(S, from, to) {
+  return list(S.measurements)
+    .map(m => {
+      const o = { d: day(m?.d) };
+      for (const k of ['waist', 'chest', 'arms', 'thighs', 'hips', 'neck', 'shoulders', 'calves', 'bodyFat', 'weight']) {
+        if (num(m[k]) !== undefined) o[k] = m[k];
+      }
+      return o;
+    })
+    .filter(m => m.d && Object.keys(m).length > 1 && (!from || m.d >= from) && (!to || m.d <= to))
+    .slice(-20);
 }
 
 /* The room's medians are computed on this server, but from other people's synced workouts —
@@ -462,6 +487,8 @@ export function build(S, opts = {}) {
   if (typeof opts.handle !== 'string' || !opts.handle) throw new Error('payload.build: opts.handle is required');
   const coach = S.coach || {};
   const profile = opts.intake || coach.profile || null;
+  const cats = opts.categories || S.coachDataPrefs || null;
+  const includeNotes = cats?.notes !== false;
   const p = {
     coach_contract: CONTRACT,
     task: opts.kind === 'review' ? 'review' : opts.kind === 'debrief' ? 'debrief' : 'create',
@@ -472,12 +499,16 @@ export function build(S, opts = {}) {
       // picked one has it worked out per device and never stored (#303).
       lang: langTag(opts.lang) || word(S.lang, 16) || 'en',
       unit: word(S.unit, 8) || 'kg',
-      effortScale: effortOf(S),
+      effortScale: cats?.prefs === false ? 'none' : effortOf(S),
       today: iso(new Date())
     },
-    coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
-    plan: cleanPlan(S)
+    coachProfile: cats?.profile === false ? null : (profile && typeof profile === 'object' ? cleanProfile(profile) : null),
+    plan: cats?.plan === false ? { routines: [], week: {} } : cleanPlan(S)
   };
+
+  if (p.coachProfile && cats?.limitations === false) {
+    p.coachProfile.limitations = '';
+  }
 
   // What the user already turned down, so the Coach does not re-propose it without new
   // evidence (FR-26). Summaries only — the log's full before/after stays on the device.
@@ -492,13 +523,13 @@ export function build(S, opts = {}) {
     // One session, read closely: the workout itself, the last few times the same routine was
     // trained, and the stall picture for the exercises in it. No library — a debrief changes
     // nothing and names nothing new.
-    const w = findWorkout(S, opts.workoutId);
+    const w = cats?.training === false ? null : findWorkout(S, opts.workoutId);
     if (w) {
       const all = (S.workouts || []).filter(x => x && x.d);
       const idx = all.indexOf(w);
       const previous = all.slice(0, idx).filter(x => x.name && x.name === w.name).slice(-3);
-      p.session = { id: ident(w.id) || null, ...cleanWorkout(w) };
-      p.previous = previous.map(cleanWorkout);
+      p.session = { id: ident(w.id) || null, ...cleanWorkout(w, includeNotes) };
+      p.previous = previous.map(x => cleanWorkout(x, includeNotes));
       const inSession = new Set(entriesOf(w).map(en => ident(en.id)));
       const agg = aggregates(S, [w]);
       p.aggregates = { ...agg, exercises: agg.exercises.filter(e => inSession.has(e.id)) };
@@ -508,40 +539,55 @@ export function build(S, opts = {}) {
       const since = new Date(on + 'T12:00:00');
       since.setDate(since.getDate() - 28);
       const dated = !!on && Number.isFinite(since.getTime());
-      p.bodyweight = { goal: num(S.targetW) ?? null, series: dated ? weighIns(S, iso(since), on) : [] };
+      if (cats?.bodyweight !== false) {
+        p.bodyweight = { goal: num(S.targetW) ?? null, series: dated ? weighIns(S, iso(since), on) : [] };
+      }
+      if (cats?.measurements !== false && (S.measurements || []).length) {
+        p.measurements = cleanMeasurements(S, dated ? iso(since) : null, on);
+      }
     } else {
       p.session = null;
       p.previous = [];
     }
     if (opts.cohort) p.cohort = cleanCohort(opts.cohort);
   } else if (opts.kind === 'review') {
-    const workouts = reviewWindow(S, coach.lastReview?.at ? String(coach.lastReview.at).slice(0, 10) : null);
+    const workouts = cats?.training === false ? [] : reviewWindow(S, coach.lastReview?.at ? String(coach.lastReview.at).slice(0, 10) : null);
     const detailFrom = Math.max(0, workouts.length - FULL_DETAIL_SESSIONS);
     p.window = {
       from: day(workouts[0]?.d),
       to: day(workouts[workouts.length - 1]?.d),
-      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w) : compactWorkout(w)))
+      workouts: workouts.map((w, i) => (i >= detailFrom ? cleanWorkout(w, includeNotes) : compactWorkout(w)))
     };
-    p.aggregates = aggregates(S, workouts);
-    p.bodyweight = { goal: num(S.targetW) ?? null, series: weighIns(S, p.window.from, null) };
+    p.aggregates = cats?.training === false ? { exercises: [], adherence: null, setsByBodyPart: {}, sessionMinutes: null } : aggregates(S, workouts);
+    if (cats?.bodyweight !== false) {
+      p.bodyweight = { goal: num(S.targetW) ?? null, series: weighIns(S, p.window.from, null) };
+    }
+    if (cats?.measurements !== false && (S.measurements || []).length) {
+      p.measurements = cleanMeasurements(S, p.window.from, null);
+    }
     if (opts.note) p.userNote = String(opts.note).slice(0, MAX_NOTE_CHARS);
     if (opts.cohort) p.cohort = cleanCohort(opts.cohort);
     // A review names mostly what is already trained; 60 candidates is plenty for a swap.
     p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, workouts), max: 60 });
   } else {
     p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, S.workouts || []) });
-    // Creation for a returning user: what they have actually handled, so proposed baselines
-    // start from evidence rather than optimism (B2/FR-20).
-    const best = {};
-    (S.workouts || []).forEach(w => (w.entries || []).forEach(en => en.sets?.forEach(s => {
-      if (s.done && s.w > 0 && !isWarmupSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
-    })));
-    if (Object.keys(best).length) {
-      p.history = {
-        sessions: (S.workouts || []).length,
-        since: day((S.workouts || [])[0]?.d),
-        workingWeights: Object.entries(best).map(([id, w]) => ({ id: ident(id), name: libraryName(id), best: w }))
-      };
+    if (cats?.measurements !== false && (S.measurements || []).length) {
+      p.measurements = cleanMeasurements(S, null, null);
+    }
+    if (cats?.training !== false) {
+      // Creation for a returning user: what they have actually handled, so proposed baselines
+      // start from evidence rather than optimism (B2/FR-20).
+      const best = {};
+      (S.workouts || []).forEach(w => (w.entries || []).forEach(en => en.sets?.forEach(s => {
+        if (s.done && s.w > 0 && !isWarmupSet(s)) best[en.id] = Math.max(best[en.id] || 0, s.w);
+      })));
+      if (Object.keys(best).length) {
+        p.history = {
+          sessions: (S.workouts || []).length,
+          since: day((S.workouts || [])[0]?.d),
+          workingWeights: Object.entries(best).map(([id, w]) => ({ id: ident(id), name: libraryName(id), best: w }))
+        };
+      }
     }
     if (opts.refine && opts.previous) {
       p.refine = { text: String(opts.refine).slice(0, MAX_NOTE_CHARS), previous: opts.previous };
@@ -552,7 +598,7 @@ export function build(S, opts = {}) {
       p.userNote = String(opts.refine).slice(0, MAX_NOTE_CHARS);
     }
   }
-  if (opts.kind !== 'debrief') {
+  if (opts.kind !== 'debrief' && cats?.conversation !== false) {
     const said = conversation(coach, [opts.note, opts.refine]);
     if (said.length) p.conversation = said;
   }

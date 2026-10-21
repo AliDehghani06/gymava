@@ -48,10 +48,25 @@ const isoDaysAgo = days => { const d = new Date(); d.setDate(d.getDate() - days)
  * prompt. A custom exercise's id is minted per person and never means the same lift on two
  * accounts anyway, so nothing a real comparison needs is lost. */
 function participant(S) {
-  const since = isoDaysAgo(WEEKS_STRENGTH * 7);
-  const sinceFreq = isoDaysAgo(WEEKS_FREQUENCY * 7);
+  const all = (S.workouts || []).filter(w => w && typeof w.d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(w.d));
+  if (!all.length) return null;
+  const latest = all[all.length - 1].d.slice(0, 10);
+  const defSince = isoDaysAgo(WEEKS_STRENGTH * 7);
+  const defFreq = isoDaysAgo(WEEKS_FREQUENCY * 7);
+  let since = defSince;
+  let sinceFreq = defFreq;
+  if (latest < defSince) {
+    const d = new Date(latest + 'T12:00:00');
+    if (Number.isFinite(d.getTime())) {
+      d.setDate(d.getDate() - WEEKS_STRENGTH * 7);
+      since = d.toISOString().slice(0, 10);
+      const df = new Date(latest + 'T12:00:00');
+      df.setDate(df.getDate() - WEEKS_FREQUENCY * 7);
+      sinceFreq = df.toISOString().slice(0, 10);
+    }
+  }
   const toKg = S.unit === 'lb' ? LB_TO_KG : 1;
-  const workouts = (S.workouts || []).filter(w => w && w.d && w.d >= since);
+  const workouts = all.filter(w => w.d >= since);
   if (!workouts.length) return null;
   const best = {};
   workouts.forEach(w => (w.entries || []).forEach(en => {

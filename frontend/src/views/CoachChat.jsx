@@ -16,8 +16,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, getLang } from '../lib/i18n.js'
 import { fmtDate, fmtNum, DAYS, weekOrder, weekStartOf } from '../lib/format.js'
+import CoachRequestSheet from './CoachRequestSheet.jsx'
 import { exLine } from '../lib/history.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { DEMO } from '../lib/demo.js'
@@ -99,16 +100,32 @@ export default function CoachChat() {
   const coach = S.coach || emptyCoach()
   const community = !!config?.coach?.community && !DEMO && !(MOBILE && coachMode === 'byok')
 
+  const isFa = getLang() === 'fa'
+
+  const openRequestForm = (initialKind = 'review', routine = null, workout = null) => {
+    openSheet(close => (
+      <CoachRequestSheet
+        close={close}
+        initialKind={initialKind}
+        initialNote={text}
+        initialRoutineId={routine?.id || null}
+        initialWorkoutId={workout?.id || null}
+        onSent={() => {
+          setText('')
+          refresh()
+        }}
+      />
+    ))
+  }
+
   const send = async () => {
     const msg = text.trim()
     if (!msg || busy) return
     setBusy(true)
     try {
-      // A message about a proposed plan refines it. With no plan at all — the first attempt
-      // failed, or nothing was ever built — the message asks for one; a review would only
-      // answer that there is no workout to look at, which is how people got stuck.
-      if (pending?.kind === 'create' || !(S.routines || []).length) await refinePlan(msg)
-      else await requestReview(msg)
+      const categories = S.coachDataPrefs || undefined
+      if (pending?.kind === 'create' || !(S.routines || []).length) await refinePlan(msg, { categories })
+      else await requestReview(msg, { categories })
       update(s => appendChat(s, { role: 'user', kind: 'text', text: msg }))
       setText('')
       refresh()
@@ -127,14 +144,14 @@ export default function CoachChat() {
     } catch (e) { toast(e.message || t('Could not ask the Coach')) }
     setBusy(false)
   }
-  const askReview = () => ask(() => requestReview(''), t('Have a look at my training and tell me what you would change.'))
   const lastWorkout = (S.workouts || []).filter(w => w && w.d).at(-1) || null
-  const askDebrief = () => ask(() => requestDebrief(lastWorkout?.id || null), lastWorkout?.name
+  const askReview = () => ask(() => requestReview('', { categories: S.coachDataPrefs }), t('Have a look at my training and tell me what you would change.'))
+  const askDebrief = () => ask(() => requestDebrief(lastWorkout?.id || null, { categories: S.coachDataPrefs }), lastWorkout?.name
     ? t('How did my {0} session go?', lastWorkout.name)
     : t('How did my last workout go?'))
-  const askNewPlan = () => ask(() => requestPlan(coach.profile), t('Build me a fresh plan from my answers.'))
+  const askNewPlan = () => ask(() => requestPlan(coach.profile, { categories: S.coachDataPrefs }), t('Build me a fresh plan from my answers.'))
   const askImprove = r => ask(
-    () => requestReview(t('Focus only on my routine “{0}”. Improve it: exercise choice, order, sets and reps, rep ranges, progression. Leave the other routines alone.', r.name)),
+    () => requestReview(t('Focus only on my routine “{0}”. Improve it: exercise choice, order, sets and reps, rep ranges, progression. Leave the other routines alone.', r.name), { categories: S.coachDataPrefs }),
     t('Improve my routine “{0}”.', r.name))
 
   const pickRoutine = () => openSheet(close => <div className="chat-menu">
@@ -153,6 +170,7 @@ export default function CoachChat() {
   const menu = () => openSheet(close => <div className="chat-menu">
     <h3>{t('Coach')}</h3>
     <div className="sect-b">
+      {idle && <Row icon="gear" iconTint="var(--acc)" title={isFa ? 'ارسال هوشمند با انتخاب اطلاعات' : t('Smart request & data selection')} subtitle={isFa ? 'تنظیم دقیق نوع درخواست، داده‌های ارسالی و بررسی بخش‌های خالی' : t('Select data categories and configure prompt')} accessory="chevron" onClick={() => { close(); openRequestForm('review') }} />}
       {idle && <Row icon="sparkles" iconTint="var(--acc)" title={t('Ask for a review')} subtitle={t('What would the Coach change after your last sessions?')} accessory="chevron" onClick={() => { close(); askReview() }} />}
       {idle && !!lastWorkout && <Row icon="checkCircle" iconTint="var(--green)" title={t('Review my last workout')} subtitle={t('What went well, what to watch, what to do next time')} accessory="chevron" onClick={() => { close(); askDebrief() }} />}
       {idle && !!(S.routines || []).length && <Row icon="wrench" iconTint="var(--orange)" title={t('Improve a routine')} subtitle={t('Pick one; the Coach works on just that')} accessory="chevron" onClick={() => { close(); pickRoutine() }} />}
@@ -211,12 +229,23 @@ export default function CoachChat() {
 
     <div className="composer">
       {idle && !busy && <div className="chips-row">
+        <button className="qchip req-chip" onClick={() => openRequestForm('review')}><Icon name="gear" />{isFa ? 'تنظیم درخواست' : t('Customize')}</button>
         <button className="qchip" onClick={askReview}><Icon name="sparkles" />{t('Review my training')}</button>
         {!!lastWorkout && <button className="qchip" onClick={askDebrief}><Icon name="checkCircle" />{t('Last workout')}</button>}
         {!!(S.routines || []).length && <button className="qchip" onClick={pickRoutine}><Icon name="wrench" />{t('Improve a routine')}</button>}
         {community && <button className="qchip" onClick={showCohort}><Icon name="person" />{t('Compare')}</button>}
       </div>}
       <div className="composer-in">
+        <button
+          type="button"
+          className="composer-opt"
+          onClick={() => openRequestForm('review')}
+          title={isFa ? 'تنظیم دقیق درخواست و انتخاب داده‌ها' : 'Customize request & data'}
+          aria-label={t('Options')}
+          disabled={!!job}
+        >
+          <Icon name="gear" />
+        </button>
         <textarea rows={1} value={text} maxLength={maxMessageLen || 1000} placeholder={placeholder} disabled={!!job}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }} />
