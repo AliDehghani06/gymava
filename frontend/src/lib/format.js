@@ -3,7 +3,17 @@ import { fmtJalali, toJalaaliDate, JALALI_MONTHS, JALALI_MONTHS_FA } from './jal
 
 let calendarType = 'gregorian'
 export const setCalendarType = cal => { calendarType = cal === 'jalali' ? 'jalali' : 'gregorian' }
-export const getCalendarType = () => calendarType
+export const getCalendarType = () => {
+  if (calendarType === 'jalali') return 'jalali'
+  try {
+    const raw = typeof localStorage !== 'undefined' && localStorage.getItem('gym_state_v1')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed.calendar === 'jalali') return 'jalali'
+    }
+  } catch {}
+  return calendarType
+}
 
 export const todayISO = () => {
   const d = new Date()
@@ -18,7 +28,7 @@ export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', '
 export const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 export function fmtDate(iso, long, withYear = false) {
-  if (calendarType === 'jalali') {
+  if (getCalendarType() === 'jalali') {
     return fmtJalali(iso, long, withYear, { lang: getLang(), dateLocaleStr: dateLocale() })
   }
   const d = new Date(iso + 'T12:00:00')
@@ -31,7 +41,7 @@ export function fmtDate(iso, long, withYear = false) {
 export function fmtDateRange(from, to, long, now = new Date()) {
   if (!from) return ''
   const last = to || from
-  if (calendarType === 'jalali') {
+  if (getCalendarType() === 'jalali') {
     const jFrom = toJalaaliDate(from)
     const jLast = toJalaaliDate(last)
     const jNow = toJalaaliDate(now)
@@ -111,7 +121,14 @@ export const MONDAY = 1
 export const SUNDAY = 0
 export const SATURDAY = 6
 /** The profile's first weekday, defaulting to Monday for every state written before this. */
-export const weekStartOf = S => (S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : MONDAY)
+export const weekStartOf = S => {
+  if (S?.calendar === 'jalali') {
+    if (S?.weekStart === SUNDAY) return SUNDAY
+    if (S?.weekStart === MONDAY && S?._weekStartExplicit) return MONDAY
+    return SATURDAY
+  }
+  return (S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : MONDAY)
+}
 /** getDay() indices in display order — [1..6,0] for a Monday start, [0..6] for a Sunday one. */
 export const weekOrder = (ws = MONDAY) => Array.from({ length: 7 }, (_, i) => (ws + i) % 7)
 /** How many days a weekday sits past the start of its week. 0..6, so it doubles as a column. */

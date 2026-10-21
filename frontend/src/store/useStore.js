@@ -240,7 +240,7 @@ export function freshState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('opengym_state_v1') || localStorage.getItem('gym_state')
     if (raw) {
       const saved = JSON.parse(raw)
       const s = Object.assign(clone(DEF), saved)
@@ -1473,7 +1473,7 @@ export const useStore = create((set, get) => {
         }
         const saved = await nativeLoad()
         const S = get().S
-        if (saved && (!hasData(S) || (saved._ts || 0) >= (S._ts || 0))) {
+        if (saved && (!hasData(S) || (saved.workouts?.length || 0) > (S.workouts?.length || 0) || (saved._ts || 0) >= (S._ts || 0))) {
           persist(Object.assign(clone(DEF), saved), false, false)
         } else if (hasData(S)) {
           nativePersist(true)   // first run after an update from a file-less version: seed the mirror

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MONDAY, SUNDAY, weekStartOf, weekOrder, weekDayOffset, startOfWeek, weekKey, isoOf } from './format.js'
+import { MONDAY, SUNDAY, SATURDAY, weekStartOf, weekOrder, weekDayOffset, startOfWeek, weekKey, isoOf } from './format.js'
 import { streakWeeks } from './history.js'
 import { muscleBalanceWindow } from './muscles.js'
 import { effortWeeks } from './effort.js'
@@ -20,6 +20,14 @@ describe('weekStartOf', () => {
     expect(weekStartOf({ weekStart: SUNDAY })).toBe(SUNDAY)
     expect(weekStartOf({ weekStart: 3 })).toBe(MONDAY)
     expect(weekStartOf({ weekStart: null })).toBe(MONDAY)
+  })
+
+  it('defaults to Saturday for Jalali (Shamsi) calendar', () => {
+    expect(weekStartOf({ calendar: 'jalali' })).toBe(SATURDAY)
+    expect(weekStartOf({ calendar: 'jalali', weekStart: 1 })).toBe(SATURDAY)
+    expect(weekStartOf({ calendar: 'jalali', weekStart: SATURDAY })).toBe(SATURDAY)
+    expect(weekStartOf({ calendar: 'jalali', weekStart: SUNDAY })).toBe(SUNDAY)
+    expect(weekStartOf({ calendar: 'jalali', weekStart: MONDAY, _weekStartExplicit: true })).toBe(MONDAY)
   })
 })
 

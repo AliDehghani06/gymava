@@ -392,8 +392,9 @@ export default function Settings() {
           onChange={v => {
             update(s => {
               s.calendar = v
-              if (v === 'jalali' && (s.weekStart === undefined || s.weekStart === 1)) {
+              if (v === 'jalali') {
                 s.weekStart = SATURDAY
+                delete s._weekStartExplicit
               }
             })
             setCalendarType(v)
@@ -404,12 +405,16 @@ export default function Settings() {
           "this week" total follow it. Stored as a getDay() index (see lib/format.js). */}
       <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
         <Segmented className="seg-inline"
-          options={[
+          options={S.calendar === 'jalali' ? [
+            { value: SATURDAY, label: t('Saturday') },
+            { value: SUNDAY, label: t('Sunday') },
+            { value: MONDAY, label: t('Monday') },
+          ] : [
             { value: MONDAY, label: t('Monday') },
             { value: SUNDAY, label: t('Sunday') },
             { value: SATURDAY, label: t('Saturday') },
           ]}
-          value={weekStartOf(S)} onChange={v => update(s => { s.weekStart = v })} />
+          value={weekStartOf(S)} onChange={v => update(s => { s.weekStart = v; s._weekStartExplicit = true })} />
       </Row>
       {/* Membership QR codes on Home (views/CheckIn.jsx); off = no Home card, no route. */}
       <Row icon="qr" iconTint="var(--blue)" title={t('Gym check-in')}

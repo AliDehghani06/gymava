@@ -260,14 +260,23 @@ function BwSheet({ required, onDone, close }) {
   const st = useStore(s => s.S)
   const unit = st.unit
   const bw = lastBW(st)
+  const today = todayISO()
+  const [date, setDate] = useState(today)
   const [v, setV] = useState(bw ? bw.w : 70)
+
+  const onDateChange = newDate => {
+    setDate(newDate)
+    const existing = st.bodyweight.find(b => b.d === newDate)
+    if (existing) setV(existing.w)
+  }
+
   const save = () => {
     const n = Math.round((v || 0) * 10) / 10
     if (!n || n <= 0) { toast(t('Enter a valid weight')); return }
+    const targetDate = required ? today : (date || today)
     update(s => {
-      const iso = todayISO()
-      const ex = s.bodyweight.find(b => b.d === iso)
-      if (ex) { ex.w = n; ex.t = Date.now() } else s.bodyweight.push({ d: iso, w: n, t: Date.now() })
+      const ex = s.bodyweight.find(b => b.d === targetDate)
+      if (ex) { ex.w = n; ex.t = Date.now() } else s.bodyweight.push({ d: targetDate, w: n, t: Date.now() })
       s.bodyweight.sort((a, b) => (a.d < b.d ? -1 : 1))
     })
     close()
@@ -287,7 +296,12 @@ function BwSheet({ required, onDone, close }) {
           <button className="iconbtn" aria-label={t('Cancel')} onClick={() => close()}><Icon name="xmark" /></button>
         </div>
       : <h3>{t('Log body weight')}</h3>}
-    <div className="muted small">{required ? t('Slide or tap to set your weight — tracked before every workout so your curve stays honest.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>
+    {required && <div className="muted small" style={{ marginBottom: 10 }}>{t('Slide or tap to set your weight — tracked before every workout so your curve stays honest.')}</div>}
+    {!required && (
+      <div style={{ marginBottom: 12 }}>
+        <DateInputRow title={t('Date')} value={date} max={today} onChange={onDateChange} calendar={st.calendar} lang={getLang()} />
+      </div>
+    )}
     <WeightInput value={v} setValue={setV} unit={unit} />
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save}>{required ? t('Save & start workout') : t('Save')}</Button>
@@ -378,20 +392,32 @@ function MeasurementsSheet({ close }) {
   const st = useStore(s => s.S)
   const circUnit = circUnitOf(st)
   const today = todayISO()
-  const todayEntry = getMeasurementForDay(st, today) || latestMeasurement(st) || {}
+  const [date, setDate] = useState(today)
+  const currentEntry = getMeasurementForDay(st, date) || (date === today ? latestMeasurement(st) : {}) || {}
   const bw = lastBW(st)
 
   const [tab, setTab] = useState('log')
 
   // Form state
-  const [fat, setFat] = useState(todayEntry.fat ?? '')
+  const [fat, setFat] = useState(currentEntry.fat ?? '')
   const [parts, setParts] = useState(() => {
     const init = {}
     MEASUREMENT_PARTS.forEach(p => {
-      init[p.id] = todayEntry[p.id] != null ? toCirc(todayEntry[p.id], circUnit) : ''
+      init[p.id] = currentEntry[p.id] != null ? toCirc(currentEntry[p.id], circUnit) : ''
     })
     return init
   })
+
+  const onDateChange = newDate => {
+    setDate(newDate)
+    const entry = getMeasurementForDay(st, newDate) || {}
+    setFat(entry.fat ?? '')
+    const newParts = {}
+    MEASUREMENT_PARTS.forEach(p => {
+      newParts[p.id] = entry[p.id] != null ? toCirc(entry[p.id], circUnit) : ''
+    })
+    setParts(newParts)
+  }
 
   // Navy Calc state
   const [navyGender, setNavyGender] = useState(st.userGender || 'male')
@@ -424,7 +450,7 @@ function MeasurementsSheet({ close }) {
       return
     }
     update(s => {
-      s.measurements = upsertMeasurement(s.measurements, today, data)
+      s.measurements = upsertMeasurement(s.measurements, date || today, data)
     })
     toast(t('Measurements saved'))
     close()
@@ -479,7 +505,7 @@ function MeasurementsSheet({ close }) {
   return <>
     <div className="row between" style={{ marginBottom: 12 }}>
       <h3 style={{ margin: 0 }}>{t('Body Measurements')}</h3>
-      <span className="small muted">{fmtDate(today, true)}</span>
+      <span className="small muted">{fmtDate(date, true)}</span>
     </div>
 
     <Segmented
@@ -497,6 +523,9 @@ function MeasurementsSheet({ close }) {
 
     {tab === 'log' && (
       <>
+        <div style={{ marginBottom: 12 }}>
+          <DateInputRow title={t('Date')} value={date} max={today} onChange={onDateChange} calendar={st.calendar} lang={getLang()} />
+        </div>
         {leanInfo && (
           <div className="card" style={{ marginBottom: 14, background: 'var(--card)' }}>
             <div className="row between" style={{ marginBottom: 6 }}>
@@ -3019,8 +3048,10 @@ function DayOverride({ iso, close }) {
   // A planned day in the past with nothing logged was missed — or trained and never logged,
   // like a run you forgot to start the app for (#284). Logging it opens "Log a past workout" on
   // that date with the day's routines picked, where the time and the duration can still change.
-  const missed = iso < todayISO() && effIds.length > 0 && !workoutsOn(st, iso).length
+  const isPast = iso < todayISO()
+  const missed = isPast && effIds.length > 0 && !workoutsOn(st, iso).length
   const logIt = () => { close(); logPastWorkoutSheet({ iso, routineIds: effIds }) }
+  const logSpecific = rId => { close(); logPastWorkoutSheet({ iso, routineIds: rId ? [rId] : [] }) }
   const set = v => {
     update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
     close()
@@ -3029,12 +3060,22 @@ function DayOverride({ iso, close }) {
   return <>
     <h3>{fmtDate(iso, true)}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Weekly plan:')} {weeklyNames.length ? deriveSessionName(weeklyNames) : t('Rest')}{hasOvr && <span style={{ color: 'var(--orange)' }}> · {t('changed for this day')}</span>}<br />{t('Sick, missed a day or want a different session? Pick what to train instead.')}</div>
-    {missed && <div style={{ marginBottom: 14 }}><Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button></div>}
+    {missed ? (
+      <div style={{ marginBottom: 14 }}><Button variant="primary" icon="checkCircle" onClick={logIt}>{t('Log this workout')}</Button></div>
+    ) : isPast ? (
+      <div style={{ marginBottom: 14 }}><Button variant="primary" icon="plus" onClick={() => logSpecific(effIds[0] || null)}>{t('Log a past workout')}</Button></div>
+    ) : null}
     <div className="list">
       {st.routines.map(r => <div key={r.id} className="item" {...tappable(() => set(r.id))}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {effIds.includes(r.id) && <Icon name="check" className="accent" />}</div>)}
+        {effIds.includes(r.id) && <Icon name="check" className="accent" />}
+        {isPast && (
+          <button className="iconbtn sm" style={{ marginInlineStart: 8 }} title={t('Log this workout')} aria-label={t('Log this workout')} onClick={e => { e.stopPropagation(); logSpecific(r.id) }}>
+            <Icon name="checkCircle" />
+          </button>
+        )}
+      </div>)}
       <div className="item" {...tappable(() => set('rest'))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effIds.length === 0 && <Icon name="check" className="accent" />}</div>
       {hasOvr && <div className="item" {...tappable(() => set(''))}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
     </div>
@@ -3330,6 +3371,11 @@ function WorkoutDetail({ w, close }) {
       initial.current = latest.current.trim().slice(0, NOTE_MAX)
       workoutDurationSheet(w, close)
     }}>{t('Change duration')}</Button>
+    <Button icon="plus" style={{ marginBottom: 8 }} onClick={() => {
+      saveNote()
+      close()
+      logPastWorkoutSheet({ iso: w.d })
+    }}>{t('Log a past workout')}</Button>
     <Button icon="plus" onClick={() => confirmSheet({
       title: t('Save as routine?'),
       message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
@@ -3411,7 +3457,11 @@ function Calendar({ start, close }) {
     cells.push(<button key={d} className={'cal-d' + (wsDay ? ' has' : '') + (iso === todayISO() ? ' today' : '')} onClick={() => {
       if (!wsDay) { close(); dayOverrideSheet(iso); return }
       if (wsDay.length === 1) { close(); workoutDetailSheet(wsDay[0]); return }
-      close(); ui().openSheet(c2 => <><h3>{fmtDate(iso, true)}</h3><div className="list">{wsDay.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div></>)
+      close(); ui().openSheet(c2 => <>
+        <h3>{fmtDate(iso, true)}</h3>
+        <div className="list">{wsDay.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div>
+        <div style={{ marginTop: 12 }}><Button variant="primary" icon="plus" onClick={() => { c2(); logPastWorkoutSheet({ iso }) }}>{t('Log a past workout')}</Button></div>
+      </>)
     }}><span>{d}</span><i className={dotCls} /></button>)
   }
   return <>
