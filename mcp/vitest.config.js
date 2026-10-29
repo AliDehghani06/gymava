@@ -5,7 +5,6 @@ export default defineConfig({
     include: ['test/**/*.test.js'],
     globals: false,
     environment: 'node',
-    pool: 'forks',
     isolate: true,
     reporters: ['default']
   }
