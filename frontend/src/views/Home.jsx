@@ -421,7 +421,11 @@ export default function Home() {
       const prog = stepProgress(data.steps, target)
       const onAddQuickSteps = e => {
         e.stopPropagation()
-        update(s => { s.stepLog = addSteps(s.stepLog, 1000, todayIsoStr) })
+        update(s => {
+          s.stepManual = s.stepManual || {}
+          s.stepManual[todayIsoStr] = (s.stepManual[todayIsoStr] || 0) + 1000
+          s.stepLog = addSteps(s.stepLog, 1000, todayIsoStr)
+        })
       }
       return (
         <div className="card tappable" style={{ cursor: 'pointer' }} {...tappable(() => stepsSheet())}>

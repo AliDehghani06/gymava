@@ -1419,6 +1419,8 @@ function StepsSheet({ close }) {
 
   const onAddDelta = delta => {
     update(s => {
+      s.stepManual = s.stepManual || {}
+      s.stepManual[today] = Math.max(0, (s.stepManual[today] || 0) + delta)
       s.stepLog = addSteps(s.stepLog, delta, today)
     })
     setStepsInput(prev => Math.max(0, prev + delta))

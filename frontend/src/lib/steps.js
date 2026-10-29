@@ -120,11 +120,13 @@ export async function syncSensorSteps(updateStore) {
           }
         }
 
-        // Sync today
+        // Sync today - account for manual steps so treadmill / non-phone steps are preserved
+        const manual = s.stepManual?.[today] || 0
         const cur = s.stepLog?.[today]
         const currentSteps = typeof cur === 'number' ? cur : (cur?.steps || 0)
-        if (sensorSteps > currentSteps) {
-          s.stepLog = setStepsForDay(s, today, sensorSteps)
+        const targetSteps = manual > 0 ? (sensorSteps + manual) : Math.max(sensorSteps, currentSteps)
+        if (targetSteps !== currentSteps) {
+          s.stepLog = setStepsForDay(s, today, targetSteps)
         }
       })
       return sensorSteps
