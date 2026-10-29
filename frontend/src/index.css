@@ -1769,13 +1769,28 @@ body.chips-dragging *{cursor:inherit}
 .coach-cta-t span{font-size:13px;color:var(--label-2);line-height:1.35}
 .coach-cta-chev{color:var(--acc);font-size:15px;flex:none}
 
-/* ----------------------------------------------------------- RTL (Arabic) -- */
+/* ----------------------------------------------------------- RTL (Persian & Arabic) -- */
+[dir="rtl"], html[lang="fa"], body[dir="rtl"] {
+  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4,
+[dir="rtl"] .t-large, [dir="rtl"] .t-title, [dir="rtl"] .t-title2, [dir="rtl"] .t-head {
+  line-height: 1.35;
+  font-feature-settings: "ss01", "ss02";
+}
+
+[dir="rtl"] .sub, [dir="rtl"] .muted, [dir="rtl"] .small, [dir="rtl"] .lbl, [dir="rtl"] .lbl2 {
+  line-height: 1.4;
+}
+
 /* Directional icons flip: back chevrons point right, trailing chevrons point left. */
 [dir="rtl"] [data-icon="chevronLeft"],
 [dir="rtl"] [data-icon="chevronRight"]{transform:scaleX(-1)}
 /* Segmented control: flex order reverses, so the sliding indicator moves the other way. */
 [dir="rtl"] .seg-sel{transform:translateX(calc(-100% * var(--i)))}
-/* Numbers and dates inside Arabic text still read left-to-right. */
+/* Numbers and dates inside Arabic/Persian text still read left-to-right. */
 [dir="rtl"] .num,[dir="rtl"] input[type="number"]{direction:ltr}
 /* Superset edge stripe points at the inline start (the right, in RTL). */
 [dir="rtl"] .item.in-ss,[dir="rtl"] .wd-ss{box-shadow:inset -3px 0 0 var(--acc)}
@@ -1790,5 +1805,5 @@ body.chips-dragging *{cursor:inherit}
 /* Chronological grids keep their left-to-right order: heatmap weeks and calendar
    weekdays would otherwise mirror. */
 [dir="rtl"] .hm-wrap,[dir="rtl"] .cal-grid{direction:ltr}
-/* Tight tracking is tuned for Latin; Arabic is a connected script and gets none. */
+/* Connected scripts (Persian & Arabic) require neutral letter-spacing to preserve ligatures. */
 [dir="rtl"] *{letter-spacing:0}
