@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.7.0 — 2026-10-29
+
+- **Resting Heart Rate (RHR) Biometrics in Readiness Score (ادغام ضربان قلب در حال استراحت در امتیاز آمادگی بدنی)**:
+  - Integrated Resting Heart Rate (RHR) into the first-party athletic readiness calculation engine (`calcReadinessScore`). Lifters can now log and track morning RHR directly within Gymava without third-party dependencies.
+  - Dynamically evaluates heart rate deviation against personal baseline (or default 60 bpm athletic reference), penalizing elevated heart rate reflecting autonomic strain or systemic fatigue, and rewarding optimal cardiovascular recovery.
+- **Pedometer Manual Step Preservation & Sensor Integrity (حفظ گام‌های دستی در کنار همگام‌سازی حسگر)**:
+  - Introduced `stepManual` tracking in the pedometer synchronization engine (`frontend/src/lib/steps.js`).
+  - Manual step entries (e.g., treadmill sessions or running without carrying the smartphone) are safely preserved and isolated, preventing periodic background hardware pedometer sync deltas from overwriting user-entered steps.
+- **Persian Typography Perfection & Preload Optimization (بهینه‌سازی تایپوگرافی فارسی و قلم وزیرمتن)**:
+  - Preloaded Google Font `Vazirmatn` with comprehensive font weights (300 to 800) for authentic, razor-sharp Persian glyph rendering.
+  - Fixed RTL font stack to prioritize Vazirmatn, zeroed letter-spacing (`letter-spacing: 0`) under `[dir="rtl"]` to prevent detached Persian/Arabic cursive glyphs, and adjusted line heights to prevent diacritic and dot clipping.
+  - Fixed initial HTML paint check (`index.html`) so Persian (`'fa'`) activates RTL layout and font classes immediately upon launch prior to React hydration.
+- **AI Coach Rolling-Window Hiatus Continuity Bug Fix (رفع باگ بازه تحلیل تمرینات گذشته مربی هوشمند)**:
+  - Fixed rolling-window cutoff logic in `api/coach/core/payload.js`. Anchors the effective review window to the latest recorded workout when athletes return after a hiatus, ensuring historical training blocks are preserved in prompt payloads.
+- **Routine & Plan Import Metadata Preservation (حفظ متادیتا و یادداشت‌های برنامه تمرینی در هنگام ایمپورت)**:
+  - Preserved `why`, `notes`, and `summary` metadata in `mergePlan` during routine and workout plan imports (`frontend/src/lib/plan-share.js`), ensuring custom routines retain target muscle goals and coaching cues.
+- **Continuous Integration & MCP Test Suite Restoration (بازگردانی ورک‌فلو تست CI و پیکربندی تست MCP)**:
+  - Recreated missing `.github/workflows/test.yml` running full CI checks across frontend, backend API, MCP server tests, and internationalization locale synchronization.
+  - Configured MCP test suite to run reliably via the unified Vite configuration.
+
 ## v1.6.0 — 2026-10-21
 
 - **Selective AI Coach Data Transmission & Smart Request Form (انتخاب اطلاعات ارسالی به مربی هوشمند و فرم درخواست ساختاریافته)**:
