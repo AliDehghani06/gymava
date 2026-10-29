@@ -113,11 +113,21 @@ export function calcReadinessScore({ sleepEntry, targetHours = DEFAULT_SLEEP_TAR
     energyBonus = (sleepEntry.energy - 3) * 4
   }
 
+  // Resting Heart Rate (RHR) adjustment (if recorded):
+  // Baseline ~60 bpm. Lower RHR indicates superior parasympathetic recovery (+1..+5),
+  // while elevated RHR indicates systemic fatigue or strain (-1..-8).
+  let rhrBonus = 0
+  if (sleepEntry?.rhr && Number(sleepEntry.rhr) > 30 && Number(sleepEntry.rhr) < 140) {
+    const diff = Number(sleepEntry.rhr) - 60
+    rhrBonus = Math.max(-8, Math.min(5, -Math.round(diff / 2)))
+  }
+
   const raw = Math.round(
     (effectiveSleep * 0.45) +
     (fatigueRecoveryScore * 0.35) +
     (habitFactor * 0.20) +
-    energyBonus
+    energyBonus +
+    rhrBonus
   )
 
   return Math.max(15, Math.min(100, raw))
