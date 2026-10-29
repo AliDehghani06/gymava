@@ -34,12 +34,14 @@ jobs:
         working-directory: frontend
         run: npm test -- --run
 
-      - name: Run API Tests
+      - name: Install API Dependencies & Test
         working-directory: api
-        run: npm test
+        run: |
+          npm install
+          npm test
 
       - name: Install MCP Dependencies & Test
         working-directory: mcp
         run: |
-          npm ci --prefer-offline || npm install
+          npm install
           npm test
