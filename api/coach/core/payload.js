@@ -274,7 +274,8 @@ export function reviewWindow(S, since) {
   const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
   const cutoff = iso(cutoffDate);
   const latest = day(all[all.length - 1].d);
-  const effectiveCutoff = (latest && latest < cutoff) ? (() => {
+  const todayStr = iso(new Date());
+  const effectiveCutoff = (latest && latest < todayStr) ? (() => {
     const d = new Date(latest + 'T12:00:00');
     if (!Number.isFinite(d.getTime())) return cutoff;
     d.setDate(d.getDate() - MAX_WEEKS * 7);
