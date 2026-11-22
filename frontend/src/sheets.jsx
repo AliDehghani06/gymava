@@ -62,7 +62,9 @@ import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
 import { exerciseHistory } from './lib/exercise-history.js'
 import { policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, weightIncrement } from './lib/progression.js'
 import { normalizeRepRange } from './lib/rep-range.js'
-import { MOBILE, shareExport, printHtml } from './lib/mobile.js'
+import { MOBILE, shareExport, shareExportBlob, printHtml } from './lib/mobile.js'
+import { isRoutineArchived } from './lib/routines.js'
+import { filterStateByDateRange } from './lib/backup-filter.js'
 import { speedUnitOf, toSpeed, fromSpeed } from './lib/speed.js'
 import { buildCompletedWorkout } from './lib/finish-workout.js'
 import { isWarmupRow, hasCompletedWork } from './lib/workout-model.js'
@@ -3068,7 +3070,7 @@ function DayOverride({ iso, close }) {
       <div style={{ marginBottom: 14 }}><Button variant="primary" icon="plus" onClick={() => logSpecific(effIds[0] || null)}>{t('Log a past workout')}</Button></div>
     ) : null}
     <div className="list">
-      {st.routines.map(r => <div key={r.id} className="item" {...tappable(() => set(r.id))}>
+      {st.routines.filter(r => !isRoutineArchived(r, st.routineFolders)).map(r => <div key={r.id} className="item" {...tappable(() => set(r.id))}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         {effIds.includes(r.id) && <Icon name="check" className="accent" />}
@@ -3114,7 +3116,7 @@ function DayAddRoutine({ day, close }) {
   return <>
     <h3>{t('Add routine')}</h3>
     <div className="list">
-      {st.routines.map(r => {
+      {st.routines.filter(r => !isRoutineArchived(r, st.routineFolders)).map(r => {
         const already = on.has(r.id)
         return <div key={r.id} className={'item' + (already ? ' disabled' : '')} aria-disabled={already || undefined}
           {...tappable(already ? null : () => add(r.id))}>
@@ -3657,7 +3659,7 @@ function AddRoutineToSession({ close }) {
   return <>
     <h3>{t('Add routine')}</h3>
     <div className="list">
-      {st.routines.map(r => {
+      {st.routines.filter(r => !isRoutineArchived(r, st.routineFolders)).map(r => {
         const already = inSession.has(r.id)
         const empty = !(r.ex || []).length
         const disabled = already || empty
@@ -4020,4 +4022,278 @@ function doFinishWorkout() {
   useUI.getState().stopRest()
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
   ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })
+}
+
+/* ============================ advanced date-range backup export ============================ */
+export function exportBackupSheet(opts = {}) {
+  ui().openSheet(close => <ExportBackupDialog {...opts} close={close} />)
+}
+
+function ExportBackupDialog({ initialFormat = 'json', close }) {
+  const st = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const toast = useUI(s => s.toast)
+  const hasMedia = (Array.isArray(st.customEx) && st.customEx.some(c => c?.media)) ||
+    (Array.isArray(st.workouts) && st.workouts.some(w => Array.isArray(w?.media) && w.media.length > 0))
+
+  const [format, setFormat] = useState(initialFormat === 'zip' && hasMedia ? 'zip' : 'json')
+  const [range, setRange] = useState('all') // 'all' | '30days' | '90days' | '180days' | 'year' | 'custom'
+  const [customStart, setCustomStart] = useState(() => {
+    const d = new Date()
+    d.setMonth(d.getMonth() - 1)
+    return d.toISOString().slice(0, 10)
+  })
+  const [customEnd, setCustomEnd] = useState(() => todayISO())
+  const [busy, setBusy] = useState(false)
+
+  const rangeDates = useMemo(() => {
+    const today = todayISO()
+    if (range === 'all') return { start: null, end: null }
+    if (range === '30days') {
+      const d = new Date(); d.setDate(d.getDate() - 30)
+      return { start: d.toISOString().slice(0, 10), end: today }
+    }
+    if (range === '90days') {
+      const d = new Date(); d.setDate(d.getDate() - 90)
+      return { start: d.toISOString().slice(0, 10), end: today }
+    }
+    if (range === '180days') {
+      const d = new Date(); d.setDate(d.getDate() - 180)
+      return { start: d.toISOString().slice(0, 10), end: today }
+    }
+    if (range === 'year') {
+      const d = new Date(); d.setFullYear(d.getFullYear() - 1)
+      return { start: d.toISOString().slice(0, 10), end: today }
+    }
+    return { start: customStart, end: customEnd || today }
+  }, [range, customStart, customEnd])
+
+  const filtered = useMemo(() => {
+    return filterStateByDateRange(st, { startDate: rangeDates.start, endDate: rangeDates.end })
+  }, [st, rangeDates])
+
+  const workoutCount = (filtered.workouts || []).length
+  const bwCount = (filtered.bodyweight || []).length
+  const stepDaysCount = Object.keys(filtered.stepLog || {}).length
+
+  const runExport = async () => {
+    setBusy(true)
+    try {
+      const today = todayISO()
+      const isRanged = range !== 'all' && (rangeDates.start || rangeDates.end)
+      const rangeTag = isRanged ? `${rangeDates.start || 'start'}-to-${rangeDates.end || today}` : today
+
+      if (format === 'zip') {
+        const { exportBackupZip } = await import('./lib/backup-media.js')
+        const { fetchToStore } = await import('./lib/media-sync.js')
+        const signedIn = !!(user && useStore.getState().config?.media)
+        const out = await exportBackupZip(filtered, { fetchOne: signedIn ? fetchToStore : null })
+        const name = `gymava-backup-${rangeTag}.zip`
+        if (out.missing) toast(t(out.missing === 1 ? '{0} file could not be included' : '{0} files could not be included', out.missing))
+        if (MOBILE) {
+          try { await shareExportBlob(out.blob, name); if (!out.missing) toast(t('Backup exported')) } catch (e) { /* dismissed */ }
+        } else {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = name; a.click()
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+          if (!out.missing) toast(t('Backup exported'))
+        }
+      } else {
+        const json = JSON.stringify(filtered, null, 2)
+        const name = `gymava-backup-${rangeTag}.json`
+        if (MOBILE) {
+          try { await shareExport(json, name); toast(t('Backup exported')) } catch (e) { /* dismissed */ }
+        } else {
+          const blob = new Blob([json], { type: 'application/json' })
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+          toast(t('Backup exported'))
+        }
+      }
+      close()
+    } catch (e) {
+      toast(t('Export failed: {0}', e.message))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const rangeButtons = [
+    { key: 'all', label: t('All time (Full backup)') },
+    { key: '30days', label: t('Past 30 days (1 month)') },
+    { key: '90days', label: t('Past 3 months') },
+    { key: '180days', label: t('Past 6 months') },
+    { key: 'year', label: t('Past year') },
+    { key: 'custom', label: t('Custom range') },
+  ]
+
+  return <>
+    <h3 style={{ margin: '0 0 4px' }}>{t('Export backup')}</h3>
+    <div className="small muted" style={{ marginBottom: 14 }}>
+      {t('Choose a time range to export history for next month’s program, an AI coach, or full backup.')}
+    </div>
+
+    {hasMedia && (
+      <div style={{ marginBottom: 14 }}>
+        <div className="sect-t" style={{ padding: '0 2px 6px', fontSize: 12 }}>{t('Format')}</div>
+        <Segmented
+          options={[
+            { value: 'json', label: t('JSON (Data only)') },
+            { value: 'zip', label: t('ZIP with Media') },
+          ]}
+          value={format}
+          onChange={setFormat}
+        />
+      </div>
+    )}
+
+    <div className="sect-t" style={{ padding: '0 2px 6px', fontSize: 12 }}>{t('Time range')}</div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 14 }}>
+      {rangeButtons.map(b => (
+        <button
+          key={b.key}
+          type="button"
+          className={'btn' + (range === b.key ? ' primary' : ' ghost')}
+          style={{ height: 38, fontSize: 13, padding: '0 8px', justifyContent: 'center' }}
+          onClick={() => setRange(b.key)}>
+          {b.label}
+        </button>
+      ))}
+    </div>
+
+    {range === 'custom' && (
+      <div className="card" style={{ padding: '12px 14px', marginBottom: 14, background: 'var(--surface-2)' }}>
+        <div className="row between" style={{ gap: 10, alignItems: 'center' }}>
+          <div style={{ flex: 1 }}>
+            <div className="small muted" style={{ marginBottom: 4 }}>{t('Start date')}</div>
+            <input
+              type="date"
+              className="timef"
+              style={{ width: '100%', boxSizing: 'border-box' }}
+              value={customStart}
+              onChange={e => setCustomStart(e.target.value)}
+            />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div className="small muted" style={{ marginBottom: 4 }}>{t('End date')}</div>
+            <input
+              type="date"
+              className="timef"
+              style={{ width: '100%', boxSizing: 'border-box' }}
+              value={customEnd}
+              max={todayISO()}
+              onChange={e => setCustomEnd(e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div className="card" style={{ padding: '10px 14px', marginBottom: 16, background: 'var(--surface-2)' }}>
+      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{t('Data in this export:')}</div>
+      <div className="row" style={{ gap: 8, fontSize: 12, color: 'var(--muted)', flexWrap: 'wrap' }}>
+        <span><b>{workoutCount}</b> {t('workouts')}</span>
+        <span>•</span>
+        <span><b>{bwCount}</b> {t('weigh-ins')}</span>
+        {stepDaysCount > 0 && <><span>•</span><span><b>{stepDaysCount}</b> {t('step days')}</span></>}
+      </div>
+    </div>
+
+    <div className="row" style={{ gap: 8 }}>
+      <Button variant="ghost" onClick={close} style={{ flex: 1 }}>{t('Cancel')}</Button>
+      <Button variant="primary" icon="download" onClick={runExport} disabled={busy} style={{ flex: 2 }}>
+        {busy ? t('Exporting…') : t('Export backup')}
+      </Button>
+    </div>
+  </>
+}
+
+/* ============================ folder management sheets ============================ */
+export function folderSheet({ folder = null, onSave } = {}) {
+  ui().openSheet(close => <FolderDialog folder={folder} onSave={onSave} close={close} />, { kind: 'center' })
+}
+
+function FolderDialog({ folder, onSave, close }) {
+  const [name, setName] = useState(folder ? folder.name : '')
+  const save = () => {
+    const clean = name.trim()
+    if (!clean) return
+    onSave && onSave(clean)
+    close()
+  }
+  return <>
+    <h3 style={{ margin: '0 0 12px' }}>{folder ? t('Rename folder') : t('New folder')}</h3>
+    <input
+      type="text"
+      className="input"
+      style={{ width: '100%', boxSizing: 'border-box', marginBottom: 16, padding: '10px 12px', fontSize: 15 }}
+      placeholder={t('e.g. Month 1, Hypertrophy…')}
+      value={name}
+      autoFocus
+      onChange={e => setName(e.target.value)}
+      onKeyDown={e => { if (e.key === 'Enter') save() }}
+    />
+    <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
+      <Button variant="ghost" onClick={close}>{t('Cancel')}</Button>
+      <Button variant="primary" disabled={!name.trim()} onClick={save}>{t('Save')}</Button>
+    </div>
+  </>
+}
+
+export function folderOptionsSheet({ folder, count = 0, onRename, onAddRoutine, onArchive, onDelete }) {
+  ui().openSheet(close => <>
+    <div className="row" style={{ alignItems: 'center', gap: 10, marginBottom: 14 }}>
+      <Icon name="folder" style={{ fontSize: 22, color: 'var(--blue)' }} />
+      <div className="grow">
+        <h3 style={{ margin: 0 }}>{folder.name}</h3>
+        <div className="small muted">{routineCount(count)}</div>
+      </div>
+    </div>
+    <div className="list" style={{ display: 'flex', flexDirection: 'column' }}>
+      <button className="item" style={{ border: 'none', background: 'none', cursor: 'pointer', textAlign: 'start', width: '100%' }} onClick={() => { close(); onAddRoutine && onAddRoutine() }}>
+        <Icon name="plus" style={{ marginInlineEnd: 10 }} />
+        <span>{t('Add routine to this folder')}</span>
+      </button>
+      <button className="item" style={{ border: 'none', background: 'none', cursor: 'pointer', textAlign: 'start', width: '100%' }} onClick={() => { close(); onRename && onRename() }}>
+        <Icon name="pencil" style={{ marginInlineEnd: 10 }} />
+        <span>{t('Rename folder')}</span>
+      </button>
+      <button className="item" style={{ border: 'none', background: 'none', cursor: 'pointer', textAlign: 'start', width: '100%' }} onClick={() => { close(); onArchive && onArchive() }}>
+        <Icon name="archive" style={{ marginInlineEnd: 10, color: 'var(--yellow)' }} />
+        <span>{t('Archive folder')}</span>
+      </button>
+      <button className="item" style={{ border: 'none', background: 'none', cursor: 'pointer', textAlign: 'start', width: '100%', color: 'var(--red)' }} onClick={() => { close(); onDelete && onDelete() }}>
+        <Icon name="trash" style={{ marginInlineEnd: 10 }} />
+        <span>{t('Delete folder')}</span>
+      </button>
+    </div>
+  </>)
+}
+
+export function moveToFolderSheet({ routine, folders = [], onSelect, onNewFolder }) {
+  ui().openSheet(close => <>
+    <h3 style={{ margin: '0 0 14px' }}>{t('Move to folder')}</h3>
+    <div className="list" style={{ marginBottom: 14 }}>
+      <div
+        className={'item' + (!routine?.folderId ? ' on' : '')}
+        style={{ cursor: 'pointer', padding: '12px 14px' }}
+        onClick={() => { onSelect(null); close() }}>
+        <Icon name="clipboard" style={{ marginInlineEnd: 10, color: 'var(--muted)' }} />
+        <div className="grow"><div className="tt">{t('No folder (Standalone)')}</div></div>
+        {!routine?.folderId && <Icon name="check" className="accent" />}
+      </div>
+      {folders.filter(f => !f.archived).map(f => (
+        <div
+          key={f.id}
+          className={'item' + (routine?.folderId === f.id ? ' on' : '')}
+          style={{ cursor: 'pointer', padding: '12px 14px' }}
+          onClick={() => { onSelect(f.id); close() }}>
+          <Icon name="folder" style={{ marginInlineEnd: 10, color: 'var(--blue)' }} />
+          <div className="grow"><div className="tt">{f.name}</div></div>
+          {routine?.folderId === f.id && <Icon name="check" className="accent" />}
+        </div>
+      ))}
+    </div>
+    <Button icon="plus" variant="tinted" onClick={() => { close(); onNewFolder && onNewFolder() }}>
+      {t('New folder')}
+    </Button>
+  </>)
 }

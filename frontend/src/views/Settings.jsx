@@ -24,7 +24,7 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { checkForUpdate, downloadAndInstall } from '../lib/update.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet, nutritionSheet, stepsSheet } from '../sheets.jsx'
+import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, menuSheet, waterSheet, habitsSheet, measurementsSheet, sleepSheet, nutritionSheet, stepsSheet, exportBackupSheet } from '../sheets.jsx'
 import { countAvailableExercises } from '../lib/equipment.js'
 import { circUnitOf } from '../lib/measurements.js'
 import Icon from '../components/Icon.jsx'
@@ -704,6 +704,7 @@ export default function Settings() {
         subtitle={t('Pull your history with a Hevy Pro API key')}
         accessory="chevron" onClick={importFromHevy} />
       <Row icon="upload" iconTint="var(--blue)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
+      <Row icon="calendar" iconTint="var(--blue)" title={t('Export by date range')} subtitle={t('Export a specific month, mesocycle, or custom period')} accessory="chevron" onClick={() => (typeof exportBackupSheet === 'function' ? exportBackupSheet() : doExport())} />
       <Row icon="download" iconTint="var(--blue)" title={t('Export backup (JSON)')} subtitle={hasMedia ? t('Without photos and videos') : undefined} accessory="chevron" onClick={doExport} />
       {hasMedia && <Row icon="download" iconTint="var(--blue)" title={t('Export with photos & videos (.zip)')} accessory="chevron" onClick={doExportZip} />}
       {hasMedia && <MediaRow />}
