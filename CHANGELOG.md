@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.0 — 2026-11-22
+
+- **Routine Folders & Archiving System (دسته‌بندی و پوشه‌بندی برنامه‌ها همراه با بایگانی و حفظ ۱۰۰٪ تاریخچه)**:
+  - Added full support for organizing workout routines into custom folders (e.g., "Month 1", "Month 2", "Hypertrophy Block", or specialized training phases), preventing workout plan clutter as training months accumulate.
+  - Introduced routine and folder archiving: archived routines and folders are neatly hidden from the active Plan view, daily Workout starter, and calendar assignment pickers without deletion.
+  - Dedicated "Archived" tab in Plan view providing an easy overview of past routine structures with one-click restore (unarchive) functionality back to active plans.
+  - Strict historical integrity: past workouts (`workouts`), personal records (PRs), fatigue ratings, and analytics for days those routines were performed remain 100% intact and unaffected.
+  - Routine folders are fully synchronized across offline local storage, mobile file mirrors, device links, and server sync engines (`routineFolders`).
+- **Advanced Date-Range Backup & Export (برون‌ریزی پیشرفته پشتیبان بر اساس بازه زمانی)**:
+  - Enhanced the backup and export system with granular date filtering (`filterStateByDateRange`), allowing users to extract training history for a specific month, mesocycle, or custom calendar period rather than only dumping the entire all-time database.
+  - Quick range presets: Past 30 days (1 month), Past 3 months, Past 6 months, Past year, and Custom date range with start/end pickers.
+  - Dual format export: lightweight JSON (training data and numerical logs) or complete ZIP archive (including exercise photos and video form checks).
+  - Dynamic live preview calculates the exact number of workouts, weigh-ins, and step days included prior to export; automatically extracts referenced routines and custom exercises to generate a self-contained training snapshot ready for next month's programming or AI coaches.
+- **Android Background Pedometer Reliability & Multi-Day Rollover (پایداری گام‌شمار اندروید در پس‌زمینه و ثبت پیوسته چندروزه)**:
+  - Fixed background service restart crash on Android 12+ (`ForegroundServiceStartNotAllowedException` in `onTaskRemoved`) by delegating service lifecycle re-entry through `StepAlarmReceiver` with temporary wake locks.
+  - Robust multi-day gap handling (`performDayCheck`): hardware step counts are seamlessly backfilled across consecutive days even if the user does not open the app for several days, eliminating multi-day tracking gaps.
+  - Added periodic 3-hour background watchdog alarms and high-precision midnight rollover alarms utilizing `setExactAndAllowWhileIdle` guarded by `canScheduleExactAlarms()` checks.
+  - Added `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` support and dynamic fallback to `TYPE_STEP_DETECTOR` sensors when standard step counters are throttled or unavailable.
+- **Seamless Update & Historical Data Safeguard (تضمین حفظ کامل تاریخچه و اطلاعات کاربر هنگام به‌روزرسانی برنامه)**:
+  - State initialization and schema migrations are verified non-destructive: existing user databases (`gym_state_v1`, `gymava-state.json`) safely merge with new defaults without overwriting workouts, routines, or biometric logs.
+
 ## v1.7.0 — 2026-10-29
 
 - **Resting Heart Rate (RHR) Biometrics in Readiness Score (ادغام ضربان قلب در حال استراحت در امتیاز آمادگی بدنی)**:
