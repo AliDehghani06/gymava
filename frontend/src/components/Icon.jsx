@@ -131,6 +131,8 @@ const P = {
   warning: <><path d="M12 3.4 21.2 19.4H2.8Z" /><path d="M12 9.6v4.4" /><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none" /></>,
   utensils: <><path d="M5.5 3.5v7a1.5 1.5 0 0 0 1.5 1.5v8.5M7 3.5v7M8.5 3.5v7a1.5 1.5 0 0 1-1.5 1.5" /><path d="M16 3.5v17M14 3.5h2.5a2.5 2.5 0 0 1 2.5 2.5v5H14Z" /></>,
   shoe: <path d="M3.5 16.5h17M3.5 16.5l1.8-6.2a2 2 0 0 1 1.9-1.4h4.4l2.2 2.8h3.8a2 2 0 0 1 1.9 1.4l1 3.4M4.5 16.5v2a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-2" />,
+  archive: <><rect x="3.4" y="4.2" width="17.2" height="4.5" rx="1.2" /><path d="M4.8 8.7v10.5a1.8 1.8 0 0 0 1.8 1.8h10.8a1.8 1.8 0 0 0 1.8-1.8V8.7M10 12.5h4" /></>,
+  unarchive: <><rect x="3.4" y="4.2" width="17.2" height="4.5" rx="1.2" /><path d="M4.8 8.7v10.5a1.8 1.8 0 0 0 1.8 1.8h10.8a1.8 1.8 0 0 0 1.8-1.8V8.7M12 16.5v-4.5M9.8 14l2.2-2.2 2.2 2.2" /></>,
 }
 
 // A few keys are aliases so call sites can say what they mean.

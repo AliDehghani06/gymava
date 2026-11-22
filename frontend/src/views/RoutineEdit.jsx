@@ -13,7 +13,7 @@ import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import { Button, Row, SelectRow, Switch } from '../components/ui.jsx'
 import SwipeToDelete from '../components/SwipeToDelete.jsx'
-import { copyRoutine, deleteRoutine, replaceSlotExercise } from '../lib/routines.js'
+import { copyRoutine, deleteRoutine, replaceSlotExercise, archiveRoutine, unarchiveRoutine } from '../lib/routines.js'
 import { planPrintHTML, printPlan } from '../lib/plan-share.js'
 import { MOBILE, printHtml } from '../lib/mobile.js'
 import { speedUnitOf } from '../lib/speed.js'
@@ -405,6 +405,15 @@ export default function RoutineEdit() {
     </div>
 
     <div className="sect-b" style={{ marginBottom: 16 }}>
+      <SelectRow icon="folder" title={t('Folder')} sheetTitle={t('Folder')}
+        value={r.folderId || ''} onChange={v => update(s => {
+          const routine = s.routines.find(x => x.id === id)
+          if (routine) routine.folderId = v || null
+        })}
+        options={[
+          { value: '', label: t('No folder (Standalone)') },
+          ...(S.routineFolders || []).filter(f => !f.archived).map(f => ({ value: f.id, label: f.name }))
+        ]} />
       <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
         value={r.prog || 'linear'} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
@@ -503,6 +512,24 @@ export default function RoutineEdit() {
     }}>{t('Copy routine')}</Button>
     <div style={{ height: 10 }} />
     <Button disabled={!r.ex.length} onClick={printRoutine}>{t('Print / Save as PDF')}</Button>
+    <div style={{ height: 10 }} />
+    {r.archived ? (
+      <Button variant="tinted" icon="unarchive" onClick={() => {
+        update(s => unarchiveRoutine(s, id))
+        toast(t('Routine restored to active'))
+      }}>{t('Restore routine')}</Button>
+    ) : (
+      <Button variant="tinted" icon="archive" onClick={() => confirmSheet({
+        title: t('Archive routine?'),
+        message: t('“{0}” will be moved to the archive. All your logged workouts with this routine will be preserved.', r.name),
+        confirmText: t('Archive'),
+        onConfirm: () => {
+          update(s => archiveRoutine(s, id))
+          toast(t('Routine archived'))
+          nav('/plan')
+        }
+      })}>{t('Archive routine')}</Button>
+    )}
     <div style={{ height: 10 }} />
     <Button variant="danger" onClick={() => confirmSheet({
       title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,

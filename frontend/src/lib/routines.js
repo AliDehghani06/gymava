@@ -45,6 +45,154 @@ export function deleteRoutine(s, id) {
 }
 
 /**
+ * Checks whether a routine is archived, either directly or because its folder is archived.
+ */
+export function isRoutineArchived(routine, folders = []) {
+  if (!routine) return false
+  if (routine.archived) return true
+  if (routine.folderId && Array.isArray(folders)) {
+    const f = folders.find(x => x.id === routine.folderId)
+    if (f?.archived) return true
+  }
+  return false
+}
+
+/**
+ * Archives a routine and detaches it from the active weekly calendar so it does not
+ * clutter scheduled days or the daily workout starter, while preserving its logged workouts.
+ */
+export function archiveRoutine(s, id) {
+  const r = (s.routines || []).find(x => x.id === id)
+  if (!r) return false
+  r.archived = true
+  r.archivedAt = Date.now()
+  r._ts = Date.now()
+
+  // Detach from active calendar days
+  Object.keys(s.week || {}).forEach(d => {
+    const ids = [].concat(s.week[d])
+    if (!ids.includes(id)) return
+    const next = ids.filter(rid => rid !== id)
+    if (next.length) s.week[d] = next; else delete s.week[d]
+  })
+  Object.keys(s.dayPlan || {}).forEach(iso => {
+    if (s.dayPlan[iso] === id) delete s.dayPlan[iso]
+  })
+  return true
+}
+
+/**
+ * Restores an archived routine back to the active routines list.
+ */
+export function unarchiveRoutine(s, id) {
+  const r = (s.routines || []).find(x => x.id === id)
+  if (!r) return false
+  r.archived = false
+  delete r.archivedAt
+  r._ts = Date.now()
+
+  // If the routine belongs to an archived folder, detach it so it becomes visible
+  if (r.folderId && Array.isArray(s.routineFolders)) {
+    const f = s.routineFolders.find(x => x.id === r.folderId)
+    if (f?.archived) {
+      r.folderId = null
+    }
+  }
+  return true
+}
+
+/**
+ * Creates a new routine folder (e.g. "ماه اول", "Month 1").
+ */
+export function createRoutineFolder(s, name) {
+  s.routineFolders = s.routineFolders || []
+  const cleanName = (name || '').trim() || 'New Folder'
+  const folder = { id: uid(), name: cleanName, archived: false, _ts: Date.now() }
+  s.routineFolders.push(folder)
+  return folder
+}
+
+/**
+ * Renames an existing folder.
+ */
+export function renameRoutineFolder(s, folderId, newName) {
+  s.routineFolders = s.routineFolders || []
+  const f = s.routineFolders.find(x => x.id === folderId)
+  if (!f) return false
+  f.name = (newName || '').trim() || f.name
+  f._ts = Date.now()
+  return true
+}
+
+/**
+ * Archives an entire folder along with all routines inside it.
+ */
+export function archiveFolder(s, folderId) {
+  s.routineFolders = s.routineFolders || []
+  const f = s.routineFolders.find(x => x.id === folderId)
+  if (!f) return false
+  f.archived = true
+  f.archivedAt = Date.now()
+  f._ts = Date.now()
+
+  for (const r of s.routines || []) {
+    if (r.folderId === folderId) {
+      archiveRoutine(s, r.id)
+    }
+  }
+  return true
+}
+
+/**
+ * Unarchives a folder and all routines assigned to it.
+ */
+export function unarchiveFolder(s, folderId) {
+  s.routineFolders = s.routineFolders || []
+  const f = s.routineFolders.find(x => x.id === folderId)
+  if (!f) return false
+  f.archived = false
+  delete f.archivedAt
+  f._ts = Date.now()
+
+  for (const r of s.routines || []) {
+    if (r.folderId === folderId) {
+      r.archived = false
+      delete r.archivedAt
+      r._ts = Date.now()
+    }
+  }
+  return true
+}
+
+/**
+ * Deletes a routine folder. Routines can either be deleted or detached (unassigned).
+ */
+export function deleteRoutineFolder(s, folderId, { deleteRoutines = false } = {}) {
+  s.routineFolders = (s.routineFolders || []).filter(f => f.id !== folderId)
+  for (const r of [...(s.routines || [])]) {
+    if (r.folderId === folderId) {
+      if (deleteRoutines) {
+        deleteRoutine(s, r.id)
+      } else {
+        r.folderId = null
+        r._ts = Date.now()
+      }
+    }
+  }
+}
+
+/**
+ * Assigns or unassigns a routine to a folder.
+ */
+export function setRoutineFolder(s, routineId, folderId) {
+  const r = (s.routines || []).find(x => x.id === routineId)
+  if (!r) return false
+  r.folderId = folderId || null
+  r._ts = Date.now()
+  return true
+}
+
+/**
  * A routine slot with another exercise in it (#110): the machine you planned around is gone, or
  * a variation takes over the lift for a block. The slot keeps its place and what was set up for
  * it — sets, reps, weight, rest, warm-ups, the progression rule, the note, its superset — and only
