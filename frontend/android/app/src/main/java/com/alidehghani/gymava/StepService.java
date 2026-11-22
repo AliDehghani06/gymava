@@ -157,8 +157,16 @@ public class StepService extends Service implements SensorEventListener {
 
         long triggerAtMillis = nextMidnight.getTimeInMillis();
         try {
+            boolean canExact = true;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                canExact = am.canScheduleExactAlarms();
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                if (canExact) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                }
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
             } else {
@@ -167,9 +175,33 @@ public class StepService extends Service implements SensorEventListener {
         } catch (Exception ignored) {}
     }
 
+    public static void scheduleWatchdogAlarm(Context context) {
+        if (context == null) return;
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Intent intent = new Intent(context, StepAlarmReceiver.class);
+        intent.setAction(StepAlarmReceiver.ACTION_STEP_WATCHDOG);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getBroadcast(context, 9002, intent, flags);
+
+        // Schedule periodic check every 3 hours
+        long triggerAtMillis = SystemClock.elapsedRealtime() + (3 * 3600 * 1000L);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtMillis, pi);
+            } else {
+                am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtMillis, pi);
+            }
+        } catch (Exception ignored) {}
+    }
+
     /**
      * Checks if the calendar date has changed. If so, saves previous day's steps to history
-     * and initializes today's tracking window.
+     * and initializes today's tracking window. Handles multi-day gaps gracefully.
      */
     public static synchronized void performDayCheck(Context ctx) {
         if (ctx == null) return;
@@ -188,6 +220,27 @@ public class StepService extends Service implements SensorEventListener {
                 Set<String> dates = new HashSet<>(prefs.getStringSet(KEY_HISTORY_DATES, new HashSet<>()));
                 dates.add(savedDate);
                 dates.add(today);
+
+                // If user didn't open the app for several days, bridge missing days into history
+                try {
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                    Date dSaved = sdf.parse(savedDate);
+                    Date dToday = sdf.parse(today);
+                    if (dSaved != null && dToday != null) {
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime(dSaved);
+                        cal.add(Calendar.DAY_OF_YEAR, 1);
+                        while (cal.getTime().before(dToday)) {
+                            String mid = sdf.format(cal.getTime());
+                            dates.add(mid);
+                            if (!prefs.contains(KEY_HISTORY_PREFIX + mid)) {
+                                editor.putInt(KEY_HISTORY_PREFIX + mid, 0);
+                            }
+                            cal.add(Calendar.DAY_OF_YEAR, 1);
+                        }
+                    }
+                } catch (Exception ignored) {}
+
                 editor.putStringSet(KEY_HISTORY_DATES, dates);
             }
 
@@ -263,23 +316,23 @@ public class StepService extends Service implements SensorEventListener {
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        // When user swipes the app away from recents, ensure StepService is promptly rescheduled
+        // When user swipes the app away from recents, ensure StepService is promptly rescheduled via broadcast
         try {
-            Intent restartServiceIntent = new Intent(getApplicationContext(), StepService.class);
-            restartServiceIntent.setPackage(getPackageName());
-            int flags = PendingIntent.FLAG_ONE_SHOT;
+            Intent restartIntent = new Intent(getApplicationContext(), StepAlarmReceiver.class);
+            restartIntent.setAction(StepAlarmReceiver.ACTION_RESTART_STEP_SERVICE);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 flags |= PendingIntent.FLAG_IMMUTABLE;
             }
-            PendingIntent restartServicePendingIntent = PendingIntent.getService(
-                getApplicationContext(), 101, restartServiceIntent, flags
+            PendingIntent restartPendingIntent = PendingIntent.getBroadcast(
+                getApplicationContext(), 101, restartIntent, flags
             );
             AlarmManager alarmService = (AlarmManager) getApplicationContext().getSystemService(Context.ALARM_SERVICE);
             if (alarmService != null) {
                 alarmService.set(
-                    AlarmManager.ELAPSED_REALTIME,
-                    SystemClock.elapsedRealtime() + 1200,
-                    restartServicePendingIntent
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    SystemClock.elapsedRealtime() + 1500,
+                    restartPendingIntent
                 );
             }
         } catch (Exception ignored) {}
@@ -301,22 +354,22 @@ public class StepService extends Service implements SensorEventListener {
         if (sensorManager == null || isSensorRegistered) return;
         if (!hasRecognitionPermission(this)) return;
 
-        // Max report latency of 60s allows Android hardware sensor hub to batch step counts
-        // in low-power hardware FIFO without waking the application processor unnecessarily.
+        // 10s max report latency batches steps efficiently in hardware FIFO
         if (stepCounterSensor != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 isSensorRegistered = sensorManager.registerListener(
-                    this, stepCounterSensor, SensorManager.SENSOR_DELAY_NORMAL, 60_000_000
+                    this, stepCounterSensor, SensorManager.SENSOR_DELAY_NORMAL, 10_000_000
                 );
             } else {
                 isSensorRegistered = sensorManager.registerListener(
                     this, stepCounterSensor, SensorManager.SENSOR_DELAY_NORMAL
                 );
             }
-        } else if (stepDetectorSensor != null) {
+        }
+        if (!isSensorRegistered && stepDetectorSensor != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 isSensorRegistered = sensorManager.registerListener(
-                    this, stepDetectorSensor, SensorManager.SENSOR_DELAY_NORMAL, 60_000_000
+                    this, stepDetectorSensor, SensorManager.SENSOR_DELAY_NORMAL, 10_000_000
                 );
             } else {
                 isSensorRegistered = sensorManager.registerListener(
