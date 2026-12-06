@@ -100,6 +100,35 @@ test('the review window is bounded even for someone with years of history', () =
   assert.ok(oldest >= limit, 'nothing older than the week cap gets in');
 });
 
+test('reviewWindow keeps recent post-gap sessions and handles unsorted retroactive entries cleanly', () => {
+  const daysAgo = n => {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() - n);
+    return d.toISOString().slice(0, 10);
+  };
+  const S = sampleState({
+    workouts: [
+      // Recent sessions after a long gap
+      { id: 'post-1', d: daysAgo(5), name: 'A', start: 0, end: 60000, entries: [] },
+      { id: 'post-2', d: daysAgo(1), name: 'A', start: 0, end: 60000, entries: [] },
+      // Retroactively logged older pre-gap session appended out of order at the end of array
+      { id: 'retro-old', d: daysAgo(160), name: 'A', start: 0, end: 60000, entries: [] },
+    ],
+  });
+  const win = payload.reviewWindow(S);
+  assert.deepEqual(win.map(w => w.id), ['post-1', 'post-2']);
+
+  // Also preserves an older pre-gap block straddling cutoff when no recent sessions exist
+  const hiatusS = sampleState({
+    workouts: [
+      { id: 'b1', d: daysAgo(90), name: 'A', start: 0, end: 60000, entries: [] },
+      { id: 'b2', d: daysAgo(86), name: 'A', start: 0, end: 60000, entries: [] },
+      { id: 'b3', d: daysAgo(82), name: 'A', start: 0, end: 60000, entries: [] },
+    ],
+  });
+  assert.deepEqual(payload.reviewWindow(hiatusS).map(w => w.id), ['b1', 'b2', 'b3']);
+});
+
 test('creation payload carries working weights so baselines start from evidence', () => {
   const p = payload.build(sampleState(), { handle: handleFor('u1'), kind: 'create' });
   assert.equal(p.task, 'create');

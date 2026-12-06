@@ -269,20 +269,28 @@ const effortOf = S => {
 const iso = d => d.toISOString().slice(0, 10);
 
 export function reviewWindow(S, since) {
-  const all = (S.workouts || []).filter(w => w && day(w.d));
+  const all = (S.workouts || [])
+    .filter(w => w && day(w.d))
+    .slice()
+    .sort((a, b) => {
+      const da = day(a.d), db = day(b.d);
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
   if (!all.length) return [];
-  const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
+  const now = new Date();
+  const todayStr = iso(now);
+  const cutoffDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - MAX_WEEKS * 7));
   const cutoff = iso(cutoffDate);
   const latest = day(all[all.length - 1].d);
-  const todayStr = iso(new Date());
   const effectiveCutoff = (latest && latest < todayStr) ? (() => {
-    const d = new Date(latest + 'T12:00:00');
+    const d = new Date(latest + 'T12:00:00Z');
     if (!Number.isFinite(d.getTime())) return cutoff;
-    d.setDate(d.getDate() - MAX_WEEKS * 7);
+    d.setUTCDate(d.getUTCDate() - MAX_WEEKS * 7);
     return iso(d);
   })() : cutoff;
-  const from = since && since > effectiveCutoff ? since : effectiveCutoff;
-  return all.filter(w => w.d >= from).slice(-MAX_SESSIONS);
+  const sinceDay = day(since);
+  const from = sinceDay && sinceDay > effectiveCutoff ? sinceDay : effectiveCutoff;
+  return all.filter(w => day(w.d) >= from).slice(-MAX_SESSIONS);
 }
 
 function aggregates(S, workouts) {

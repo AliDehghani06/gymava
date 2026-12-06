@@ -50,18 +50,22 @@ const isoDaysAgo = days => { const d = new Date(); d.setDate(d.getDate() - days)
 function participant(S) {
   const all = (S.workouts || []).filter(w => w && typeof w.d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(w.d));
   if (!all.length) return null;
-  const latest = all[all.length - 1].d.slice(0, 10);
+  let latest = '';
+  for (const w of all) {
+    const d = w.d.slice(0, 10);
+    if (d > latest) latest = d;
+  }
   const defSince = isoDaysAgo(WEEKS_STRENGTH * 7);
   const defFreq = isoDaysAgo(WEEKS_FREQUENCY * 7);
   let since = defSince;
   let sinceFreq = defFreq;
   if (latest < defSince) {
-    const d = new Date(latest + 'T12:00:00');
+    const d = new Date(latest + 'T12:00:00Z');
     if (Number.isFinite(d.getTime())) {
-      d.setDate(d.getDate() - WEEKS_STRENGTH * 7);
+      d.setUTCDate(d.getUTCDate() - WEEKS_STRENGTH * 7);
       since = d.toISOString().slice(0, 10);
-      const df = new Date(latest + 'T12:00:00');
-      df.setDate(df.getDate() - WEEKS_FREQUENCY * 7);
+      const df = new Date(latest + 'T12:00:00Z');
+      df.setUTCDate(df.getUTCDate() - WEEKS_FREQUENCY * 7);
       sinceFreq = df.toISOString().slice(0, 10);
     }
   }

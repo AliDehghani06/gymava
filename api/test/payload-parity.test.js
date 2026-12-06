@@ -39,11 +39,17 @@ const PLAN = { id: EX_ID, sets: 3, reps: 10, mode: 'reps', weight: 20, prog: 'li
 const set = r => ({ w: 0, r, done: true });
 const entry = sets => ({ id: EX_ID, target: { sets: 3, reps: 10 }, sets });
 
+const isoDaysAgo = n => {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+};
+
 function reviewFor(entries) {
   const S = sampleState({
     routines: [{ id: 'r1', name: 'Full body A', ex: [PLAN] }],
     workouts: entries.map((en, i) => ({
-      id: 'w' + i, d: `2026-08-${String(i + 1).padStart(2, '0')}`, name: 'Full body A',
+      id: 'w' + i, d: isoDaysAgo((entries.length - i) * 2), name: 'Full body A',
       start: 1000, end: 2000, entries: [en],
     })),
   });
