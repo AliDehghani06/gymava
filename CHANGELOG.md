@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.3 — 2026-12-06
+
+- **Clean Container Lockfile Resolution (`npm@10` / Alpine):**
+  - Regenerated `api/package-lock.json` from scratch against `https://registry.npmjs.org` so `npm ci --omit=dev --omit=optional` succeeds cleanly inside `node:22-alpine` (`linux/amd64` and `linux/arm64`) during GHCR and local Docker Compose builds.
+  - Updated remaining mirror tarball URLs in `frontend/package-lock.json` to `https://registry.npmjs.org`.
+
 ## v1.8.2 — 2026-12-06
 
 - **Docker & GHCR Multi-Arch Build Fix:**
