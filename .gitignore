@@ -22,13 +22,21 @@ coverage/
 .env.*
 !.env.example
 
+# Android signing keys
+*.jks
+*.keystore
+keystore.properties
+
 # OS generated files
 .DS_Store
 Thumbs.db
 
-# Runtime data
+# Runtime data & media
 api/data/
 data/
+media/
+coach-auth/
+release-assets/
 
 # Local research and reference apps
 apps/

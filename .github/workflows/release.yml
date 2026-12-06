@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
           cache-dependency-path: 'frontend/package-lock.json'
 
@@ -42,25 +42,59 @@ jobs:
         working-directory: frontend
         run: npm run build:mobile
 
+      - name: Prepare Android Keystore
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            KEYSTORE_PATH="${{ runner.temp }}/gymava-release.jks"
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            echo "path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Android signing secrets not configured; falling back to unsigned release APK."
+          fi
+
       - name: Build Android Release APK
         working-directory: frontend/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
+      - name: Clean Up Temporary Keystore
+        if: always() && steps.keystore.outputs.path != ''
+        run: rm -f "${{ steps.keystore.outputs.path }}"
+
       - name: Prepare APK Asset
         run: |
-          TAG_NAME="${GITHUB_REF_NAME:-v1.8.0}"
+          PKG_VER=$(node -p "require('./frontend/package.json').version")
+          TAG_NAME="${GITHUB_REF_NAME:-v${PKG_VER}}"
           mkdir -p release-assets
-          APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" ! -name "*unsigned*" | head -n 1)
-          if [ -z "$APK_PATH" ]; then
-            APK_PATH=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          SIGNED_APK=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" ! -name "*unsigned*" | head -n 1)
+          if [ -n "$SIGNED_APK" ] && [ -f "$SIGNED_APK" ]; then
+            ASSET_NAME="Gymava-${TAG_NAME}.apk"
+            cp "$SIGNED_APK" "release-assets/${ASSET_NAME}"
+          else
+            UNSIGNED_APK=$(find frontend/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+            if [ -z "$UNSIGNED_APK" ] || [ ! -f "$UNSIGNED_APK" ]; then
+              echo "::error::No release APK found!"
+              exit 1
+            fi
+            ASSET_NAME="Gymava-${TAG_NAME}-unsigned.apk"
+            cp "$UNSIGNED_APK" "release-assets/${ASSET_NAME}"
           fi
-          if [ -f "$APK_PATH" ]; then
-            cp "$APK_PATH" "release-assets/Gymava-${TAG_NAME}.apk"
-            cd release-assets
-            sha256sum "Gymava-${TAG_NAME}.apk" > "Gymava-${TAG_NAME}.apk.sha256"
-          fi
+          (cd release-assets && sha256sum "${ASSET_NAME}" > "${ASSET_NAME}.sha256")
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2

@@ -16,23 +16,55 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    def keystoreProps = new Properties()
+    def appKeystorePropsFile = file('keystore.properties')
+    def rootKeystorePropsFile = rootProject.file('keystore.properties')
+    if (appKeystorePropsFile.exists()) {
+        appKeystorePropsFile.withInputStream { keystoreProps.load(it) }
+    } else if (rootKeystorePropsFile.exists()) {
+        rootKeystorePropsFile.withInputStream { keystoreProps.load(it) }
+    }
+
+    def releaseStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+            ?: keystoreProps.getProperty('storeFile')
+            ?: keystoreProps.getProperty('ANDROID_KEYSTORE_PATH')
+    def releaseStorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            ?: keystoreProps.getProperty('storePassword')
+            ?: keystoreProps.getProperty('ANDROID_KEYSTORE_PASSWORD')
+    def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS')
+            ?: keystoreProps.getProperty('keyAlias')
+            ?: keystoreProps.getProperty('ANDROID_KEY_ALIAS')
+    def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+            ?: keystoreProps.getProperty('keyPassword')
+            ?: keystoreProps.getProperty('ANDROID_KEY_PASSWORD')
+
+    def releaseStoreFile = releaseStorePath ? file(releaseStorePath) : null
+    if (releaseStoreFile != null && !releaseStoreFile.exists() && !releaseStoreFile.isAbsolute()) {
+        def rootRelative = rootProject.file(releaseStorePath)
+        if (rootRelative.exists()) {
+            releaseStoreFile = rootRelative
+        }
+    }
+    def hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists() &&
+            releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
     signingConfigs {
-        release {
-            if (file('gymava-release.jks').exists()) {
-                storeFile file('gymava-release.jks')
-                storePassword '***REDACTED***'
-                keyAlias '***REDACTED***'
-                keyPassword '***REDACTED***'
+        if (hasReleaseSigning) {
+            release {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
                 v1SigningEnabled true
                 v2SigningEnabled true
-            } else {
-                signingConfig signingConfigs.debug
             }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // The barcode scanner's ML Kit library ships a native build for four CPU families.
