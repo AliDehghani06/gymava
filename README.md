@@ -32,10 +32,11 @@ offline on Android or self-hosted behind your own WebAuthn passkeys.
 
 <table align="center">
 <tr>
-<td align="center"><img src="assets/screenshots/plan.png" alt="Weekly plan and routines" width="195"><br><sub><b>Plan &amp; Routines</b><br>folders, schedule &amp; AI Coach</sub></td>
-<td align="center"><img src="assets/screenshots/workout.png" alt="Guided workout session" width="195"><br><sub><b>Guided Workout</b><br>demos, plate math &amp; overload</sub></td>
-<td align="center"><img src="assets/screenshots/stats.png" alt="Stats, activity heatmap and muscle map" width="195"><br><sub><b>Stats &amp; Balance</b><br>heatmap, recovery &amp; 1RM</sub></td>
-<td align="center"><img src="assets/screenshots/library.png" alt="Exercise library" width="195"><br><sub><b>1,324 Exercises</b><br>muscle filters &amp; equipment</sub></td>
+<td align="center"><img src="assets/screenshots/home.png" alt="Gymava home dashboard" width="160"><br><sub><b>Home</b><br>today, metrics &amp; weight</sub></td>
+<td align="center"><img src="assets/screenshots/plan.png" alt="Weekly plan and routines" width="160"><br><sub><b>Plan &amp; Routines</b><br>folders &amp; schedule</sub></td>
+<td align="center"><img src="assets/screenshots/workout.png" alt="Guided workout session" width="160"><br><sub><b>Guided Workout</b><br>demos &amp; plate math</sub></td>
+<td align="center"><img src="assets/screenshots/stats.png" alt="Stats, activity heatmap and muscle map" width="160"><br><sub><b>Stats &amp; Balance</b><br>heatmap &amp; recovery</sub></td>
+<td align="center"><img src="assets/screenshots/library.png" alt="Exercise library" width="160"><br><sub><b>1,324 Exercises</b><br>muscle &amp; gear filters</sub></td>
 </tr>
 </table>
 
