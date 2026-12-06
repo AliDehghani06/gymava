@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.8.1 — 2026-12-06
+
+- **Android Signing Security & Fresh Release Keystore:**
+  - Externalized release signing in `frontend/android/app/build.gradle` to read strictly from environment variables (`ANDROID_KEYSTORE_*`) or a gitignored `keystore.properties`, removing the tracked keystore and hardcoded credentials.
+  - Rotated to a fresh release signing key in CI secrets. *Upgrade note for Android APK users coming from `v1.8.0` or earlier:* export a backup in **Settings → Data** first, uninstall the old APK, install `v1.8.1`, and import your backup, as Android enforces matching signatures across updates.
+- **Public Open-Source Release, Licensing & Documentation:**
+  - Restored full GNU AGPL v3.0 upstream [`openGym`](https://github.com/DuarteSantos8/openGym) copyright notices, removed unneeded App Store exception text, added in-app attribution footer link in Settings, and repaired historical changelog PR/issue references.
+  - Added root `.env.example`, multi-arch GHCR container publish workflow (`.github/workflows/docker.yml`), rebuilt static OpenAPI docs (`website/api.html`), refreshed Gymava branding graphics (`assets/banner.png`, `assets/social.jpg`, `assets/screenshots/home.png`), and rewrote `README.md`.
+- **AI Coach Rolling-Window Chronology Fix:**
+  - Sorted workout sessions chronologically before selecting the latest workout and computing UTC hiatus cutoffs in `api/coach/core/payload.js` and `api/coach/cohort.js`, and converted coach prompt-split tests to dynamic relative dates.
+
 ## v1.8.0 — 2026-11-22
 
 - **Routine Folders & Archiving System (دسته‌بندی و پوشه‌بندی برنامه‌ها همراه با بایگانی و حفظ ۱۰۰٪ تاریخچه)**:

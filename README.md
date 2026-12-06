@@ -46,7 +46,7 @@ Most training apps lock your history behind closed clouds, push recurring subscr
 
 - **Zero subscriptions, zero ads, zero telemetry** — free software licensed under **GNU AGPL v3.0**.
 - **Two first-class modes** — run as a **self-hosted multi-device web app / PWA** with Docker Compose, or install the **standalone Android APK** offline with zero server required.
-- **Built on strong foundations** — derived from [**openGym**](https://github.com/DuarteSantos8/openGym) and substantially extended (`v1.4.0`–`v1.8.0`) with routine folders and archiving, date-range backups, multi-location equipment profiles, full biometric & lifestyle tracking, native background pedometry, Solar Hijri (Shamsi / جلالی) calendar support, and complete Persian RTL localization.
+- **Built on strong foundations** — derived from [**openGym**](https://github.com/DuarteSantos8/openGym) and substantially extended (`v1.4.0`–`v1.8.1`) with routine folders and archiving, date-range backups, multi-location equipment profiles, full biometric & lifestyle tracking, native background pedometry, Solar Hijri (Shamsi / جلالی) calendar support, and complete Persian RTL localization.
 
 Want to explore the interface in guest mode with 12 weeks of sample history first?
 
@@ -58,7 +58,7 @@ cd frontend && npm install && VITE_DEMO=1 npm run dev
 
 ## What Gymava Adds
 
-Beyond the core [**openGym**](https://github.com/DuarteSantos8/openGym) foundation, Gymava (`v1.3.10`–`v1.8.0`) adds a complete training ecosystem built for long-term progression, bilingual lifters, and standalone mobile reliability:
+Beyond the core [**openGym**](https://github.com/DuarteSantos8/openGym) foundation, Gymava (`v1.3.10`–`v1.8.1`) adds a complete training ecosystem built for long-term progression, bilingual lifters, and standalone mobile reliability:
 
 | Area | Highlights Added in Gymava |
 |---|---|

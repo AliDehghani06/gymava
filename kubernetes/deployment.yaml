@@ -43,8 +43,8 @@ spec:
         - name: api
           # Pin both images to one release and move them together: a tag names what you run and
           # what you roll back to, where :latest changes under a pod whenever it is rescheduled.
-          # The published tags follow the release version (e.g. 1.8.0); check Releases before bumping.
-          image: ghcr.io/alidehghani06/gymava-api:1.8.0
+          # The published tags follow the release version (e.g. 1.8.1); check Releases before bumping.
+          image: ghcr.io/alidehghani06/gymava-api:1.8.1
           imagePullPolicy: IfNotPresent
           env:
             - name: PORT
@@ -84,7 +84,7 @@ spec:
             limits:
               memory: 512Mi
         - name: web
-          image: ghcr.io/alidehghani06/gymava-web:1.8.0   # same version as the api container
+          image: ghcr.io/alidehghani06/gymava-web:1.8.1   # same version as the api container
           imagePullPolicy: IfNotPresent
           env:
             - name: NGINX_PORT
