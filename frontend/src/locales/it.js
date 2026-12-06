@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "Recupero",
   "Red": "Rosso",
   "Registration failed": "Registrazione fallita",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "Le release vengono controllate su gitlab.com. Il download è verificato con il suo checksum prima di aprire l’installer.",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "Le release vengono controllate su GitHub. Il download è verificato con il suo checksum prima di aprire l’installer.",
   "Reload Gymava": "Ricarica Gymava",
   "Reminder time": "Orario promemoria",
   "Reminds you at this time on days that have a routine planned.": "Ti avvisa a quest’ora nei giorni con una routine pianificata.",

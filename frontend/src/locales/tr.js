@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "Toparlanma",
   "Red": "Kırmızı",
   "Registration failed": "Kayıt başarısız",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "Sürümler gitlab.com üzerinde denetlenir. İndirme, yükleyici açılmadan önce sağlama toplamıyla doğrulanır.",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "Sürümler GitHub üzerinde denetlenir. İndirme, yükleyici açılmadan önce sağlama toplamıyla doğrulanır.",
   "Reload Gymava": "Gymava’i yeniden yükle",
   "Reminder time": "Hatırlatma saati",
   "Reminds you at this time on days that have a routine planned.": "Rutin planlanmış günlerde bu saatte hatırlatır.",

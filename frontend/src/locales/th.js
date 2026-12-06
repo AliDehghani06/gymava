@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "การฟื้นตัว",
   "Red": "แดง",
   "Registration failed": "สมัครไม่สำเร็จ",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "ตรวจสอบรุ่นจาก gitlab.com ไฟล์ที่ดาวน์โหลดจะถูกตรวจ checksum ก่อนเปิดตัวติดตั้ง",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "ตรวจสอบรุ่นจาก GitHub ไฟล์ที่ดาวน์โหลดจะถูกตรวจ checksum ก่อนเปิดตัวติดตั้ง",
   "Reload Gymava": "โหลด Gymava ใหม่",
   "Reminder time": "เวลาแจ้งเตือน",
   "Reminds you at this time on days that have a routine planned.": "จะเตือนคุณตามเวลานี้ในวันที่มีรูทีนวางแผนไว้",

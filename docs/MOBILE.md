@@ -195,7 +195,9 @@ cd android && ./gradlew assembleRelease            # → app/build/outputs/apk/r
 # or Android refuses to install the new version over the old one.
 keytool -genkeypair -keystore my.keystore -alias gymava -keyalg RSA -validity 10950
 
-# align + sign (zipalign/apksigner ship with the Android SDK build-tools)
+# align + sign manually (zipalign/apksigner ship with the Android SDK build-tools), or configure
+# ANDROID_KEYSTORE_PATH / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
+# (or frontend/android/keystore.properties) before running `./gradlew assembleRelease`.
 zipalign -f -p 4 app-release-unsigned.apk aligned.apk
 apksigner sign --ks my.keystore --ks-key-alias gymava --out Gymava.apk aligned.apk
 ```
@@ -209,20 +211,9 @@ that would simply install. Your free options:
   Screen*. Full-screen app, no expiry, plus sync and passkeys.
 - **Xcode free signing:** open `ios/` in Xcode with a free Apple ID as the team and run it
   onto your own iPhone. Apple expires the signature after 7 days; re-run from Xcode to renew.
-- **AltStore:** automates that 7-day re-signing over Wi-Fi via a Mac companion app.
-
-There is a `build:ios` job in [`.gitlab-ci.yml`](../.gitlab-ci.yml) for exactly that path: the
-same mobile bundle, `xcodebuild archive` without a signing identity, and an *unsigned* `.ipa`
-(plus `.sha256`) as job artifact — on a tag also under `gymava-ios/<version>/` in the package
-registry — for AltStore/Sideloadly users to sign with their own Apple ID. It needs a Mac: Xcode
-does not run on the Linux project runner, and gitlab.com's hosted macOS runners are not on the
-free tier. To switch it on, register a Mac as a project runner (shell executor; Xcode, CocoaPods
-and Node installed; give it a tag such as `macos`) and set the CI/CD variable `IOS_RUNNER_TAG`
-to that tag — the job then appears in every `main` and tag pipeline. Until that variable exists
-the job is not part of any pipeline, and it has not run yet, so expect a first round of fixes.
-A signed build (TestFlight, App Store) would additionally need an Apple Developer Program
-membership, the distribution certificate and profile as protected file variables, and an
-`-exportArchive` step — none of that is set up.
+- **AltStore / Sideloadly:** build an archive locally in Xcode on a Mac and re-sign it over Wi-Fi.
+  (GitHub Actions builds only the Android APK in [`.github/workflows/release.yml`](../.github/workflows/release.yml);
+  iOS builds require macOS and Xcode.)
 
 ### Release notes for maintainers
 

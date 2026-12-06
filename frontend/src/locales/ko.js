@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "회복",
   "Red": "빨강",
   "Registration failed": "등록 실패",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "릴리스는 gitlab.com에서 확인합니다. 설치 프로그램이 열리기 전에 다운로드의 체크섬을 검증합니다.",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "릴리스는 GitHub에서 확인합니다. 설치 프로그램이 열리기 전에 다운로드의 체크섬을 검증합니다.",
   "Reload Gymava": "Gymava 다시 불러오기",
   "Reminder time": "리마인더 시간",
   "Reminds you at this time on days that have a routine planned.": "루틴이 계획된 날 이 시간에 알려 드립니다.",

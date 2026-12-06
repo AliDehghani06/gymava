@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "Regeneráció",
   "Red": "Piros",
   "Registration failed": "A regisztráció sikertelen",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "A kiadásokat a gitlab.com-on ellenőrizzük. A letöltést a telepítő megnyitása előtt az ellenőrzőösszeggel vetjük össze.",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "A kiadásokat a GitHubon ellenőrizzük. A letöltést a telepítő megnyitása előtt az ellenőrzőösszeggel vetjük össze.",
   "Reload Gymava": "Gymava újratöltése",
   "Reminder time": "Emlékeztető ideje",
   "Reminds you at this time on days that have a routine planned.": "Ekkor emlékeztet azokon a napokon, amikor rutin van tervezve.",

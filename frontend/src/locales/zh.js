@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "恢复",
   "Red": "红色",
   "Registration failed": "注册失败",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "版本在 gitlab.com 上检查。安装程序打开前会校验下载文件的校验和。",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "版本在 GitHub 上检查。安装程序打开前会校验下载文件的校验和。",
   "Reload Gymava": "重新加载 Gymava",
   "Reminder time": "提醒时间",
   "Reminds you at this time on days that have a routine planned.": "在安排了训练计划的日子，此时间提醒你。",

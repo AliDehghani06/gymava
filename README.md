@@ -35,10 +35,9 @@ is yours to fork. It still behaves like a modern app: installable on the home sc
 sign-in, works offline, syncs between your phone and your laptop.
 
 No account on someone else's server, no subscription, no ads, no telemetry. One
-`docker compose up` and it's running.
+`docker compose up --build` and it's running.
 
-The [in-browser demo](https://gymava.app/demo/) is the real app with example data,
-if you want to try it before installing anything.
+Want to preview it in guest mode with sample history first? Run `cd frontend && npm install && VITE_DEMO=1 npm run dev`.
 
 ## Features
 
@@ -91,8 +90,8 @@ if you want to try it before installing anything.
   everything as one JSON file whenever you like.
 - Share a plan as a small file or print it as a PDF.
 - Optional admin dashboard with invite-only signup and an activity log.
-- 17 languages, including right-to-left Arabic. Exercise names and instructions are translated
-  for most of them.
+- 17 languages, including right-to-left Persian and Arabic. Exercise names and instructions are
+  translated for most of them.
 
 **Optional extras, off by default**
 
@@ -112,8 +111,7 @@ You need [Docker](https://docs.docker.com/get-docker/) with Compose.
 git clone https://github.com/AliDehghani06/gymava
 cd gymava
 cp .env.example .env
-docker compose pull      # prebuilt images, amd64 + arm64 (skip this to build from source)
-docker compose up -d
+docker compose up -d --build
 ```
 
 Open <http://localhost:8080>, tap **Create profile**, and you're in. The first start downloads
@@ -125,12 +123,12 @@ Traefik and nginx, and there are separate guides for
 [HTTPS on a LAN](docs/SELF_HOSTING_HTTPS.md) and [Kubernetes](docs/SELF_HOSTING_KUBERNETES.md).
 
 > [!NOTE]
-> Images are published from the same tag to `ghcr.io/alidehghani06/gymava-{api,web}`.
-> You can also run `docker compose up -d --build` to build locally. Either
-> way you don't need Node on the host.
+> `docker compose up -d --build` builds from source locally with zero host Node dependency.
+> Tagged releases also publish prebuilt multi-arch (`amd64` / `arm64`) images to
+> `ghcr.io/alidehghani06/gymava-{api,web}` (`docker compose pull && docker compose up -d`).
 
 <details>
-<summary><b>Configuration reference</b> (all through <code>.env</code>)</summary>
+<summary><b>Configuration reference</b> (all through <code>.env</code> — see <a href=".env.example"><code>.env.example</code></a> for media &amp; proxy variables)</summary>
 
 | Variable | What it does | Default |
 |---|---|---|
@@ -238,20 +236,8 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 
 ## Roadmap
 
-A release roughly every two weeks, each small and themed. The full plan is in
-[ROADMAP.md](ROADMAP.md), and the issues sit in the
-[GitHub milestones](https://github.com/AliDehghani06/gymava/milestones).
-
-| Release | Planned | Theme |
-|---|---|---|
-| v1.4.0 | Oct 2026 | Visual Gym Equipment, Multi-Location Profiles & AI Machine Integration |
-| v1.3.10 | Oct 2026 | Session queue, Solar Hijri, Athletic Lifestyle & Hardware Pedometer |
-| v1.3.11 | Nov 2026 | Programmes and phases |
-| v1.3.12–13 | Nov–Dec 2026 | Progression engine: AMRAP, %1RM, 5/3/1 |
-| v1.3.14 | Dec 2026 | Cardio, exercise alternatives, groups |
-| v1.4.0 | Jan 2027 | Database storage (the one compatibility break) |
-| v1.4.1–3 | Jan–Feb 2027 | Search, OIDC login, trainer role |
-| v1.4.4–7 | Mar–Apr 2027 | iOS app, Health Connect, catalogue, skins |
+See [ROADMAP.md](ROADMAP.md) for the full project roadmap and upcoming milestones, and
+[CHANGELOG.md](CHANGELOG.md) for released features (currently at `v1.8.0`).
 
 ## Community
 

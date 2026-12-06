@@ -34,6 +34,10 @@ jobs:
         working-directory: frontend
         run: npm test -- --run
 
+      - name: Build Frontend
+        working-directory: frontend
+        run: npm run build
+
       - name: Install API Dependencies & Test
         working-directory: api
         run: |

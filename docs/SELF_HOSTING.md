@@ -28,14 +28,14 @@ Requirements: [Docker](https://docs.docker.com/get-docker/) with the Compose plu
 git clone https://github.com/AliDehghani06/gymava
 cd gymava
 cp .env.example .env
-docker compose pull   # prebuilt images from ghcr.io (amd64 + arm64) — or skip and build from source
-docker compose up -d
+docker compose up -d --build
 ```
 
 - First start downloads the exercise images/GIFs (~140 MB) once into `media/img` and `media/gif`.
 - Open **http://localhost:8080** and create a profile with a passkey.
-- Rather build from source than pull prebuilt images? Skip `docker compose pull` and run
-  `docker compose up -d --build` instead — no Node needed locally either way.
+- `docker compose up -d --build` builds from source with no Node needed on the host. When
+  prebuilt images are published for a release tag on `ghcr.io` (amd64 + arm64), you can run
+  `docker compose pull && docker compose up -d` instead.
 
 Check it's healthy:
 

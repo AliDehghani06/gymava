@@ -1226,7 +1226,7 @@ export default {
   "Recovery": "ریکاوری و بازیابی",
   "Red": "قرمز",
   "Registration failed": "ثبت‌نام ناموفق بود",
-  "Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.": "نسخه‌های منتشرشده بررسی می‌شوند و پیش از نصب، سلامت فایل راستی‌آزمایی می‌گردد.",
+  "Releases are checked on GitHub. The download is verified against its checksum before the installer opens.": "نسخه‌های منتشرشده بررسی می‌شوند و پیش از نصب، سلامت فایل راستی‌آزمایی می‌گردد.",
   "Reload Gymava": "بارگذاری مجدد جیم‌آوا",
   "Reminder time": "زمان یادآوری",
   "Reminds you at this time on days that have a routine planned.": "در روزهایی که روتین برنامه‌ریزی‌شده دارید، در این ساعت به شما یادآوری می‌کند.",
