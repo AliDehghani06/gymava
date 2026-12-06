@@ -42,12 +42,11 @@ images and animations from the upstream dataset, once. The AI coach, if an admin
 the training data it needs to the provider you configured; [AI_COACH.md](AI_COACH.md) lists exactly
 what. Push notifications go through your browser's push service, as all web push does.
 
-### Was Gymava written with AI?
+### How is Gymava maintained?
 
-It's developed with [Claude Code](https://claude.com/claude-code), Anthropic's coding agent, and a
-large share of the code, tests and docs is drafted that way. The maintainer decides what goes in,
-reviews it, and tests every release on a staging instance and on real phones. The longer answer is in
-the [README](../README.md#how-gymava-is-built).
+The project focuses on simplicity, reliability, and offline-first privacy. Every release is gated
+by automated frontend, API, MCP, and locale test suites; see [CONTRIBUTING.md](../CONTRIBUTING.md)
+for development guidelines.
 
 ### Does the app itself use AI?
 

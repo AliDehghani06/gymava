@@ -52,11 +52,8 @@ cd mcp && npm test
 
 ## Using AI tools
 
-Gymava itself is developed with Claude Code (see
-[How Gymava is built](README.md#how-gymava-is-built)), and [`CLAUDE.md`](CLAUDE.md) holds the
-project context for it. You're welcome to use whatever tools you like for a pull request. The bar
-is the same either way: you understand the change, it's tested, and you can answer questions about
-it in review.
+You're welcome to use whatever tools you like for a pull request. The bar is the same either way:
+you understand the change, it's tested, and you can answer questions about it in review.
 
 ## What CI does with your pull request
 
