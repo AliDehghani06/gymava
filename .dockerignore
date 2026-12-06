@@ -1,0 +1,16 @@
+.git
+.github
+**/node_modules
+frontend/dist
+frontend/android
+frontend/ios
+apps
+assets
+data
+media
+coach-auth
+release-assets
+website
+.env
+.env.*
+!.env.example

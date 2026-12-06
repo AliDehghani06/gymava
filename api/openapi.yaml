@@ -5,7 +5,7 @@ openapi: 3.1.0
 
 info:
   title: Gymava API
-  version: 1.8.1
+  version: 1.8.2
   summary: Passkey (WebAuthn) auth + per-user state storage for Gymava
   description: |
     The backend of [Gymava](https://github.com/AliDehghani06/gymava) (based on

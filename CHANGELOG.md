@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.2 — 2026-12-06
+
+- **Docker & GHCR Multi-Arch Build Fix:**
+  - Synchronized `api/package-lock.json` with `api/package.json` so `npm ci --omit=dev --omit=optional` in `api/Dockerfile` and `.github/workflows/docker.yml` builds cleanly for both `linux/amd64` and `linux/arm64`.
+  - Added `.dockerignore` to keep `.git`, `node_modules`, native mobile shells, local `.env`, and runtime media out of container build contexts.
+
 ## v1.8.1 — 2026-12-06
 
 - **Android Signing Security & Fresh Release Keystore:**
