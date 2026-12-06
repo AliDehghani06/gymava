@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Note:** Sections below `v1.4.0` preserve the original [**openGym**](https://github.com/DuarteSantos8/openGym) upstream roadmap history for reference; Gymava's active releases (`v1.4.0`–`v1.8.0+`) are tracked in [CHANGELOG.md](CHANGELOG.md).
+
 Where Gymava is going, in the order it is likely to land. Each block is a GitHub milestone; the
 issues and pull requests attached to it are the plan, this file is the readable summary.
 

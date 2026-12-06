@@ -464,7 +464,7 @@ document.querySelectorAll('[data-xall]').forEach(b => b.addEventListener('click'
 
 const html = `<!DOCTYPE html>
 <!-- GENERATED FILE - do not edit by hand.
-     Built by scripts/build-api-docs.mjs from api/openapi.yaml (Gymava API v\${spec.info.version}).
+     Built by scripts/build-api-docs.mjs from api/openapi.yaml (Gymava API v${spec.info.version}).
      Regenerate with: node scripts/build-api-docs.mjs -->
 <html lang="en">
 <head>
@@ -485,7 +485,7 @@ const html = `<!DOCTYPE html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="styles.css?v=21">
 <script>document.documentElement.className += ' js'</script>
-<style>\${css}</style>
+<style>${css}</style>
 </head>
 <body class="topnav dock">
 <a class="skip" href="#main">Skip to content</a>
@@ -541,7 +541,7 @@ const html = `<!DOCTYPE html>
   </div>
   <p class="side-label">On this page</p>
   <a class="side-link" href="#overview"><b>Overview</b><span>Auth model, sessions, conventions</span></a>
-\${railTags}
+${railTags}
   <a class="side-link" href="#schemas"><b>Schemas</b><span>The state blob, the error shape &amp; co.</span></a>
   <p class="side-label">More</p>
   <a class="side-link" href="/"><b>Home</b><span>The tour, the demo, the download</span></a>
@@ -562,19 +562,19 @@ const html = `<!DOCTYPE html>
       Download openapi.yaml</a>
   </div>
   <p class="api-facts">
-    <span>OpenAPI \${esc(spec.openapi)}</span>
-    <span>Gymava v\${esc(spec.info.version)}</span>
-    <span>\${ops.length} endpoints</span>
-    <span>\${esc(spec.info.license.name)}</span>
+    <span>OpenAPI ${esc(spec.openapi)}</span>
+    <span>Gymava v${esc(spec.info.version)}</span>
+    <span>${ops.length} endpoints</span>
+    <span>${esc(spec.info.license.name)}</span>
   </p>
 
   <section class="api-sec" id="overview">
     <h2>Overview</h2>
-    <p class="sub">\${mdCell(spec.info.summary)}. One Node file, no framework, JSON-file
+    <p class="sub">${mdCell(spec.info.summary)}. One Node file, no framework, JSON-file
        storage, HMAC-signed session cookies.</p>
-    <div class="srv">\${serversHtml}
+    <div class="srv">${serversHtml}
     </div>
-    <div class="ov-grid">\${overviewCards}
+    <div class="ov-grid">${overviewCards}
     </div>
   </section>
 
@@ -582,7 +582,7 @@ const html = `<!DOCTYPE html>
     <button data-xall="1">Expand all</button>
     <button data-xall="0">Collapse all</button>
   </div>
-\${tagSections}
+${tagSections}
 
   <section class="api-sec" id="schemas">
     <h2>Schemas</h2>
@@ -590,13 +590,13 @@ const html = `<!DOCTYPE html>
        is <b>representative, not enforced</b> — the server stores it opaquely and the app
        grows it over time.</p>
     <div class="eps">
-\${schemaCards}
+${schemaCards}
     </div>
   </section>
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">Gymava · AGPL-3.0 · © 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
+  <span class="c">Gymava · AGPL-3.0 · Based on <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> (&copy; Duarte Santos) · Modifications &copy; 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
   <div class="links">
     <a href="docs.html">Docs</a>
     <a href="about.html">About</a>
@@ -606,7 +606,7 @@ const html = `<!DOCTYPE html>
 </div></footer>
 
 <script src="site.js?v=21" defer></script>
-<script>\${js}</script>
+<script>${js}</script>
 </body>
 </html>
 `

@@ -15,7 +15,8 @@
 - [About](about.html): the story and every release
 
 ## How it is built
-- Developed with Claude Code (Anthropic's coding agent); changes are reviewed, tested and released by the maintainer. The app itself needs no AI service; the AI coach and MCP server are optional.
+- Forked from [openGym](https://github.com/DuarteSantos8/openGym) (Copyright (C) Duarte Santos) and extended by Ali Dehghani under GNU AGPL v3.0 (see [NOTICE.md](https://github.com/AliDehghani06/gymava/blob/main/NOTICE.md) for third-party attributions).
+- The app itself needs no AI service; the AI coach and MCP server are optional.
 
 ## Source & community
 - [GitHub repository](https://github.com/AliDehghani06/gymava): code, issues, pull requests, releases

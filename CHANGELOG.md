@@ -166,9 +166,13 @@
   - Monthly calendar sheet adapts to Jalali months (Farvardin to Esfand) with correct weekday alignment and workout filtering.
   - Backfill workout logger and date change sheets feature a responsive, localized Jalali date picker (`DateInputRow`) with automatic day clamping.
   - Home screen week strip and activity Heatmap display Solar Hijri day numbers, month labels, and formatted dates.
-  - Uncompromised data integrity: all workout and body weight records remain standard ISO Gregorian internally for 100% server sync and export compatibility.
+- **Uncompromised data integrity:** all workout and body weight records remain standard ISO Gregorian internally for 100% server sync and export compatibility.
 
-## v1.3.9 — 2026-09-28
+---
+
+> **Upstream Changelog (`openGym` v1.0.0 – v1.3.9):** Releases below `v1.4.0` document the upstream [**openGym**](https://github.com/DuarteSantos8/openGym) project by Duarte Santos and its contributors, from which **Gymava** was forked and extended under GNU AGPL v3.0 in October 2026.
+
+## v1.3.9 — 2026-09-28 (Upstream openGym)
 
 The milestone was "edit your history", and it is in: fix a saved workout after the fact, move it to
 another day, change how long it took, attach photos and videos to it. Around it, the two reports
@@ -674,8 +678,8 @@ tab bar mid-screen during a workout. Web bundle, APK and API image.
   list — speech, embeddings, image models, realtime and Responses-only variants — made it easy to
   pick one Chat Completions refuses with a 400 or a 404. Compatible endpoints (Ollama, LM Studio,
   OpenRouter) stay unfiltered. The Gemini key field also names the new `AQ.` key prefix.
-- **Gymava is back on GitHub, and GitHub is home again.** The account suspension that took
-  `github.com/AliDehghani06/gymava` offline on 2026-08-19 is lifted. Everything that happened on
+- **openGym is back on GitHub, and GitHub is home again.** The account suspension that took
+  `github.com/DuarteSantos8/openGym` offline on 2026-08-19 is lifted. Everything that happened on
   GitLab in the meantime is there again: history, tags, the releases v1.2.9 to v1.3.5 with their
   APKs, the GHCR images and the GitHub Pages demo. GitLab is now a mirror, pushed by a GitHub
   Actions workflow on every push to `main` and every `v*` tag; it keeps running the CI that builds
@@ -1308,32 +1312,9 @@ since the GitHub account went.
   build as before: no backend, no account, seeded example history, and a reset button in its
   settings. The embedded demo on the landing page works again too.
 
-### Gymava moved to GitLab
+### Historical mirror notes (upstream openGym)
 
-- **<https://gitlab.com/AliDehghani06/gymava>** is the home of the project. Same history,
-  same tags, same AGPL. gitea.com was the stopgap after the GitHub suspension and stays as a
-  mirror; it never had a CI runner, which is why releases there had no images.
-- **Prebuilt images are back.** `docker compose pull` now fetches
-  `registry.gitlab.com/alidehghani06/gymava/api` and `/web`, built for **amd64 and arm64** on
-  every release. Pulling is anonymous — the project is public, no login, no token.
-- **The APK is built by CI now, not by hand.** Every `vX.Y.Z` tag produces a `zipalign`ed,
-  signed APK, attached to the GitLab release and mirrored onto the download page. The signing
-  key sits in protected CI variables, so it exists only on `main` and on version tags — a
-  merge request from a fork builds an unsigned APK and never touches the key.
-- **Every merge request is tested again.** The frontend suite (346 tests), the locale checks,
-  the fatigue probe and the MCP suite all run on GitLab CI. The GitHub Actions workflows stay
-  in `.github/` for the day that account comes back.
-- The in-browser demo also builds to GitLab Pages
-  (<https://gymava-bc111a.gitlab.io/>, which <https://alidehghani06.gitlab.io/gymava/>
-  redirects to); <https://gymava.app/demo/> remains the copy the landing page
-  embeds.
-- Security reports have a private channel again: a **confidential issue** on GitLab. See
-  `SECURITY.md`.
-- **Dependency updates continue.** GitLab has no Dependabot, so Renovate runs from a monthly
-  scheduled pipeline with the same deliberately quiet policy the Dependabot config had:
-  grouped per ecosystem, majors on their own, odd-numbered Node images skipped, and the
-  generated `android/`/`ios/` projects left to follow their `@capacitor/*` packages. Security
-  advisories ignore the schedule and land on their own.
+- Historically, upstream openGym briefly moved to GitLab (and a GitLab Pages demo / container registry) before returning to GitHub at `DuarteSantos8/openGym`. Security reports in Gymava use GitHub Security Advisories as documented in `SECURITY.md`.
 
 ### Housekeeping
 
@@ -1344,23 +1325,7 @@ since the GitHub account went.
 
 ## v1.2.8 — 2026-08-22
 
-A housekeeping release, and two things worth reading even if you skip the rest. Gymava has moved
-to **gitea.com** — the GitHub account it lived on was suspended, and everything you click to
-self-host pointed there. And the exercise media's licence is now stated correctly: the images and
-animations are © Gym visual, not CC, which matters if you redistribute them.
-
-### The project moved to gitea.com
-
-- **Gymava now lives at <https://gitea.com/AliDehghani/Gymava>.** The GitHub account
-  was suspended on 2026-08-19 and took the repository, the GHCR images, the Pages demo and
-  Discussions with it. `docker compose` now pulls `gitea.com/alidehghani/gymava-{api,web}`; the
-  README, `SECURITY.md`, `CONTRIBUTING.md` and the self-hosting docs point at the new home; issue
-  forms, tests and the image publish run as Gitea Actions. **If you self-host, re-pull:** the old
-  `ghcr.io` images are gone and will not update again.
-- Gitea has no Discussions, so questions and ideas are labelled issues — or the Discord, which
-  is where most of it happens now: <https://discord.gg/e62jY6fwVb>.
-- Old issue and PR numbers in the entries below stay as plain text. They point at a dead repo and
-  do not match the numbering here.
+A housekeeping release in upstream openGym (fixing third-party exercise media attribution after temporary mirror moves; Gymava itself is hosted on GitHub at `AliDehghani06/gymava`).
 
 ### The exercise media is © Gym visual — not CC
 
@@ -1422,36 +1387,36 @@ behave: pair them as you go, rest once per round, and drop an exercise you have 
 - **A per-muscle exercise breakdown** behind the muscle card — estimated 1RM per exercise, decay
   bars, and primary/secondary tags, with a best-weight fallback for holds and carries that have no
   reps to work from. Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-  [#92](https://github.com/AliDehghani06/gymava/pull/92),
-  [#93](https://github.com/AliDehghani06/gymava/pull/93) and
-  [#94](https://github.com/AliDehghani06/gymava/pull/94).
+  [#92](https://github.com/DuarteSantos8/openGym/pull/92),
+  [#93](https://github.com/DuarteSantos8/openGym/pull/93) and
+  [#94](https://github.com/DuarteSantos8/openGym/pull/94).
 - **Fatigue is now intensity-weighted**, not volume alone: a set counts for more the closer it is
   to your estimated maximum. It also reads against a stable historical reference, so fatigue can no
   longer *rise* across a rest week, and bodyweight movements no longer register as zero load. A
   property probe over 108,000 comparisons runs in CI to keep it that way. Contributed by
   [@Space-Hermes](https://github.com/Space-Hermes) in
-  [#55](https://github.com/AliDehghani06/gymava/pull/55).
+  [#55](https://github.com/DuarteSantos8/openGym/pull/55).
 
 ### In a session
 
 - **Supersets advance properly.** Completing a set moves to the next member of the group, the
   active exercise scrolls into view, and rest starts once the whole round is done rather than after
   each set. Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-  [#80](https://github.com/AliDehghani06/gymava/pull/80).
+  [#80](https://github.com/DuarteSantos8/openGym/pull/80).
 - **Remove an exercise from a running session**, with a superset-aware picker and a confirmation.
   Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-  [#83](https://github.com/AliDehghani06/gymava/pull/83).
+  [#83](https://github.com/DuarteSantos8/openGym/pull/83).
 - **The Android back button closes the open sheet** instead of leaving the screen or the app
   ([#63]). Each open sheet gets its own history entry, so stacked sheets unwind one at a time.
   Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-  [#85](https://github.com/AliDehghani06/gymava/pull/85).
+  [#85](https://github.com/DuarteSantos8/openGym/pull/85).
 
 ### Self-hosting
 
 - **The API service no longer has to be called `api`** ([#99]). The web image builds its nginx
   config at startup from `BACKEND`, `PORT` and `NGINX_PORT`, all defaulted to today's values, so
   existing compose files are unaffected. Reported and fixed by
-  [@GAS85](https://github.com/GAS85) in [#100](https://github.com/AliDehghani06/gymava/pull/100).
+  [@GAS85](https://github.com/GAS85) in [#100](https://github.com/DuarteSantos8/openGym/pull/100).
 - **…and the shipped `docker-compose.yml` now actually passes those through.** The `web` service
   had no environment of its own and published a hardcoded `:80`, so setting `BACKEND` or
   `NGINX_PORT` in `.env` did nothing at all on the stock stack — the setting existed, the wiring
@@ -1460,7 +1425,7 @@ behave: pair them as you go, rest once per round, and drop an exercise you have 
   as before.
 - **Health checks and OCI image labels** on both images — source, licence, version, revision and
   build date, so image tooling can tell what it is holding. Contributed by
-  [@GAS85](https://github.com/GAS85) in [#98](https://github.com/AliDehghani06/gymava/pull/98).
+  [@GAS85](https://github.com/GAS85) in [#98](https://github.com/DuarteSantos8/openGym/pull/98).
 - **Images are published from a release, not from any tag** ([#87]). A tag that gets consolidated
   away before it becomes a release used to leave its image tags behind in the registry, where
   dependency bots read them as newer versions.
@@ -1471,9 +1436,9 @@ behave: pair them as you go, rest once per round, and drop an exercise you have 
   places still read the older boolean, so warm-ups from FitNotes/Strong/Hevy history inflated set
   counts, progression and the fatigue map.
 
-[#63]: https://github.com/AliDehghani06/gymava/issues/63
-[#87]: https://github.com/AliDehghani06/gymava/issues/87
-[#99]: https://github.com/AliDehghani06/gymava/issues/99
+[#63]: https://github.com/DuarteSantos8/openGym/issues/63
+[#87]: https://github.com/DuarteSantos8/openGym/issues/87
+[#99]: https://github.com/DuarteSantos8/openGym/issues/99
 
 ## v1.2.6 — 2026-08-11
 
@@ -1547,7 +1512,7 @@ account.
   reads from history instead.
 
 Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-[#50](https://github.com/AliDehghani06/gymava/pull/50).
+[#50](https://github.com/DuarteSantos8/openGym/pull/50).
 
 ### Pair exercises into a superset mid-session (#64)
 
@@ -1562,7 +1527,7 @@ Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
 - Session-only by design: pairings drive the workout, and history stores the sets.
 
 Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-[#64](https://github.com/AliDehghani06/gymava/pull/64).
+[#64](https://github.com/DuarteSantos8/openGym/pull/64).
 
 ### The muscle map stops rewriting the catalogue (#67)
 
@@ -1574,7 +1539,7 @@ Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
   they always did.
 
 Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
-[#67](https://github.com/AliDehghani06/gymava/pull/67).
+[#67](https://github.com/DuarteSantos8/openGym/pull/67).
 
 ### Fixes
 
@@ -1585,7 +1550,7 @@ Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
   found, by [@lemi1000](https://github.com/lemi1000).
 - **Imports mapped more of what other apps export** ([#74]). Treadmill, Goblet Squat, Cycling and
   Cable Core Pallof Press arrived as *custom* exercises rather than catalogue ones — no word
-  overlap could reach the names Gymava stores them under. Those and their neighbours are now in
+  overlap could reach the names openGym stores them under. Those and their neighbours are now in
   the alias table. Already-imported history stays custom; new imports resolve. Reported by
   [@KiloOscarSix](https://github.com/KiloOscarSix).
 - **A progression edge case that could loop forever** ([#60]). An entry left with nothing but
@@ -1595,9 +1560,9 @@ Contributed by [@Space-Hermes](https://github.com/Space-Hermes) in
 - Documented that `VITE_IMG_BASE` / `VITE_GIF_BASE` are build-time values, so setting them next to
   `docker compose` does nothing on a prebuilt image.
 
-[#79]: https://github.com/AliDehghani06/gymava/issues/79
-[#74]: https://github.com/AliDehghani06/gymava/issues/74
-[#60]: https://github.com/AliDehghani06/gymava/pull/60
+[#79]: https://github.com/DuarteSantos8/openGym/issues/79
+[#74]: https://github.com/DuarteSantos8/openGym/issues/74
+[#60]: https://github.com/DuarteSantos8/openGym/pull/60
 
 ## v1.2.5 — 2026-08-04
 
@@ -1639,7 +1604,7 @@ release is invisible to you.
   MCP tests — neither had ever run there before.
 
 The MCP server was contributed by [@Pengboi](https://github.com/Pengboi) — the first feature in
-Gymava written by someone other than me. Thank you.
+upstream openGym written by someone other than the original author. Thank you.
 
 ## v1.2.4 — 2026-08-01
 
@@ -1939,7 +1904,8 @@ A muscle map across the app, and a live demo you can try without installing anyt
 - **Fixed: finishing a workout from its last exercise could blank the whole app.** The
   per-exercise weight sheet read the running workout without checking it was still there, and
   finishing clears it while that sheet is still on screen.
-- ▶️ **Live demo** at [alidehghani06.github.io/Gymava](https://alidehghani06.github.io/Gymava/) —
+- ▶️ **Live demo** (historically published for upstream openGym at
+  [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym)) —
   a browser-only build (`VITE_DEMO=1`) published to GitHub Pages on every push to `main`. It boots
   into guest mode with a seeded example profile (12 weeks of Push/Pull/Legs, weigh-ins, PRs) so
   every screen has something to show, and it never talks to a server. Passkeys, sync and the admin

@@ -223,9 +223,9 @@ that would simply install. Your free options:
   reads `version` out of it), so the two drifting apart shows up as a misnamed file.
 - Tagging `vX.Y.Z` is what ships everything: images, APK, release notes. Don't push a version
   tag you don't mean to release — `v*` tags are protected for that reason.
-- **License:** Gymava is AGPL-3.0, which by itself sits badly with app-store terms of
-  service. `NOTICE.md` carries an app-store exception (an additional permission under
-  AGPL §7) granted by the copyright holder — relevant only if store distribution ever happens.
+- **License:** Gymava is licensed under **GNU AGPL v3.0-or-later** (derived from
+  [openGym](https://github.com/DuarteSantos8/openGym)); source and APK builds are distributed directly
+  via GitHub Releases rather than commercial app stores (see [NOTICE.md](../NOTICE.md)).
 - The app requests notification permission when the workout-day reminder is switched on,
   and again at the first rest if it is still unanswered. On Android it declares
   `SCHEDULE_EXACT_ALARM` so the reminder fires to the minute where the user allows exact

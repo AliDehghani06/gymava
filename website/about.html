@@ -78,55 +78,33 @@
 
 <main id="main" class="wrap prose">
   <h1>About Gymava</h1>
-  <p class="lead">Gymava was not planned as a product. It started as a tiny app built for
-     exactly one user: me.</p>
+  <p class="lead">Gymava is a self-hosted, offline-first gym and body-weight tracker
+     forked from <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a>
+     and extended by <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a>
+     under the GNU AGPL v3.0.</p>
 
-  <p>I wanted three things at the gym: log my workouts, track my body weight, and see whether
-     any of it was going anywhere. Every app I tried wanted a subscription, an account, or my
-     training data on someone else's servers, and usually all three. So I did the homelab
-     thing: built a small mobile web page, put it on my own server, and started logging.</p>
+  <p>Built on openGym's lightweight foundation (React 19, plain Node with passkeys, Docker Compose,
+     and no telemetry), Gymava adds full Persian (RTL) localization and typography, Solar Hijri
+     (Shamsi) calendar support, Saturday week starts, multi-location gym equipment profiles,
+     hydration and habit tracking, Resting Heart Rate readiness scoring, background Android
+     pedometer tracking, routine folders &amp; archiving, and date-range filtered backups.</p>
 
-  <p>It turns out a tracker you build for yourself gets sharpened in a way products don't.
-     Every awkward tap at the squat rack became that evening's fix. The guided workout flow,
-     the weight pre-fills, the rest timer, the ritual of asking for body weight before the
-     first set: none of that came off a feature list. It came from standing in the gym with
-     the thing in my hand.</p>
-
-  <p>Then friends wanted in. That brought passkey profiles, so everyone signs in with a
-     fingerprint and keeps their own data, and sync, so the log survives any phone. Somewhere
-     along the way the little page was rewritten into a proper React app, learned 17 languages,
-     grew a muscle map that reads three ways (where the volume went, what is still recovering,
-     and what each muscle is actually strong at), picked up importers for FitNotes, Strong,
-     Hevy and Apple Health, and finally became a native Android app you can install from
-     this site.</p>
-
-  <p>In July 2026 I open-sourced the whole thing under the <b>AGPL</b>. The license is the
-     point, not a footnote: your training data should be yours, the software that holds it
-     should be inspectable, and nobody, me included, should be able to take a closed, paid
-     version of it away from the community.</p>
-
-  <p>Gymava still runs on the same homelab server it started on, and I still log every
-     session with it. That is the quality bar: I am the first user of every release.</p>
-  <p>Since people ask: I build Gymava with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a>,
-     Anthropic's coding agent. A lot of the code, the tests and the documentation start as
-     Claude Code drafts. Deciding what goes in, reviewing it, testing every release on a staging
-     server and on my own phone, and shipping it stays with me &mdash; and pull requests from the
-     community go through the same review. The app itself needs no AI: the coach and the MCP
-     server are optional and off by default.</p>
-
-  <p class="who">— <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></p>
+  <p>Both upstream <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a>
+     (Copyright &copy; 2026 Duarte Santos) and Gymava's modifications (Copyright &copy; 2026 Ali Dehghani)
+     remain free and open source under the <b>GNU Affero General Public License v3.0</b>:
+     every hosted instance and modified distribution keeps its source code open for everyone.</p>
 
   <h2 id="milestones-h">Milestones</h2>
   <!-- The releases below are a static fallback: site.js replaces them with the live list
-       of published GitHub releases, so this page never needs manual updating. Only the
-       first entry (pre-open-source) is permanent. -->
+       of published GitHub releases, so this page never needs manual updating. -->
   <ul class="tl" id="milestones">
-    <li><b>The personal app</b><span class="when">early summer 2026</span>
-      <p>A hand-written vanilla-JS page on my own server. One user, zero ambitions.</p></li>
-    <li data-fallback><b>v1.0.0 — open-sourced</b><span class="when">July 20, 2026</span>
-      <p>Docker Compose self-hosting, passkey profiles, guided workouts, a 1,324-exercise
-         library. AGPL from day one.</p></li>
-    <li data-fallback><b>Every release since</b><span class="when">ongoing</span>
+    <li><b>openGym (upstream base)</b><span class="when">July – Sep 2026</span>
+      <p>Original self-hosted tracker created and open-sourced under AGPL-3.0 by Duarte Santos
+         (<a href="https://github.com/DuarteSantos8/openGym" rel="noopener">DuarteSantos8/openGym</a>).</p></li>
+    <li data-fallback><b>Gymava (v1.4.0 – v1.8.0)</b><span class="when">Oct – Nov 2026</span>
+      <p>Multi-location equipment profiles, Persian RTL &amp; Solar Hijri calendar, background Android
+         step counter, routine folders &amp; archiving, and date-range backups under AGPL-3.0.</p></li>
+    <li data-fallback><b>Every release</b><span class="when">ongoing</span>
       <p>See the full list on <a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitHub → Releases</a>.</p></li>
   </ul>
 
@@ -149,7 +127,7 @@
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">Gymava · AGPL-3.0 · © 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
+  <span class="c">Gymava · AGPL-3.0 · Based on <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> (&copy; Duarte Santos) · Modifications &copy; 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
   <div class="links">
     <a href="docs.html">Docs</a>
     <a href="about.html">About</a>

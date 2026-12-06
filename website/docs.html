@@ -45,7 +45,6 @@
     <a class="ql site" href="/api.html">API</a>
     <a class="ql site" href="/about.html">About</a>
     <a class="ql" href="https://github.com/AliDehghani06/gymava" rel="noopener">GitHub <span data-gh="stars"></span></a>
-    <a class="ql" href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord <span data-dc="members"></span></a>
     
     <a class="cta" href="/#download">Download</a>
   </div>
@@ -66,7 +65,6 @@
     <a class="nl" href="/api.html">API</a>
     <a class="nl" href="/about.html">About</a>
     <a class="nl" href="https://github.com/AliDehghani06/gymava" rel="noopener">GitHub <span data-gh="stars"></span></a>
-    <a class="nl" href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord <span data-dc="members"></span></a>
     
   </div>
 </div>
@@ -219,22 +217,17 @@
   <div class="note">Gymava is deliberately <b>not</b> on the Play Store — no store account
     between you and an open-source app. The APK is signed; updates install over the old
     version and keep your data.</div>
-  <p>The same signed APK exists in three places, all the same file:</p>
-  <ul>
-    <li>This site's <a href="/#download">download button</a>.</li>
-    <li><a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitLab's package registry</a> —
-        every version under <code>gymava-android/&lt;version&gt;/</code>, with a
-        <code>.sha256</code> checksum beside it.</li>
-    <li>The <a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitHub release</a> for that version, with the APK and its <code>.sha256</code> attached.</li>
-  </ul>
-  <p>Got the file from anywhere else? Verify it against the registry's <code>.sha256</code>
+  <p>The signed APK is published in the
+     <a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitHub Releases</a>
+     for each tag alongside its <code>.sha256</code> checksum.</p>
+  <p>Got the file from anywhere else? Verify it against the release's <code>.sha256</code>
      before installing. <b>Updates come to you:</b> when a newer release exists, Settings &rarr; Data
-     shows "Gymava vX available" &mdash; one tap downloads the signed APK, checks its SHA-256
+     shows "Gymava vX available" &mdash; one tap downloads the APK, checks its SHA-256
      against the published checksum and opens the installer (no checksum, no install; the first
      time Android asks for the "install unknown apps" permission). Installing over the old
      version by hand works too &mdash; same signing key, data stays. Everything is stored on the phone itself. The app goes online for two things only:
      exercise images and animations from a CDN, on demand, and &mdash; when you open
-     Settings &mdash; a look at the public release list on GitLab to see whether a newer
+     Settings &mdash; a look at the public release list on GitHub to see whether a newer
      version exists.</p>
   <p>The app requests notification permission only when you switch the workout-day reminder
      on, and declares <code>SCHEDULE_EXACT_ALARM</code> so reminders fire to the minute.
@@ -554,11 +547,9 @@ docker compose pull       # (or: docker compose up -d --build, if building from 
 docker compose up -d</code></pre>
   <p>Your <code>./data</code> and the downloaded media are untouched; the app shell is
      versioned so clients pick up changes on next load. Releases are announced on
-     <a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitHub</a>
-     and <a href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord</a>; container images
-     (amd64 + arm64) are published to
-     <a href="https://github.com/AliDehghani06/gymava/pkgs/container/gymava-api" rel="noopener">GitLab's registry</a>
-     and mirrored to <a href="https://github.com/AliDehghani06/gymava/pkgs/container/gymava-api" rel="noopener">GHCR</a>
+     <a href="https://github.com/AliDehghani06/gymava/releases" rel="noopener">GitHub Releases</a>;
+     container images (amd64 + arm64) are published to
+     <a href="https://github.com/AliDehghani06/gymava/pkgs/container/gymava-api" rel="noopener">GHCR</a>
      on every release.</p>
 
   <h2 id="env">Every setting</h2>
@@ -857,15 +848,13 @@ Leg Day,Leg Press,2026-08-21,200,1</code></pre>
   <p>The training logic — progression rules, 1RM estimation, how a logged session is read
      back — lives in pure functions under <code>frontend/src/lib/</code> with tests next to
      them; the MCP server and the mobile app import the very same functions. Every pull
-     request runs the full suites (frontend, api, mcp) on GitHub Actions and builds and boots the
-     api images. After the merge, CI on the GitLab mirror builds the amd64+arm64 images, signs the
-     APK and publishes the release &mdash; tagging <code>vX.Y.Z</code> is what ships everything.</p>
-  <p>Gymava is developed with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a>,
-     Anthropic's coding agent: a large share of the code, tests and documentation is drafted in
-     Claude Code sessions. What goes in, every review and every release is the maintainer's call,
-     and each release is tested on a staging instance and on real phones first. The app itself
-     needs no AI service &mdash; the <a href="#coach">AI coach</a> and the <a href="#mcp">MCP server</a>
-     are opt-in. <a href="https://github.com/AliDehghani06/gymava#how-gymava-is-built" rel="noopener">More on this in the README</a>.</p>
+     request runs the full suites (frontend, api, mcp) on GitHub Actions. Tagging
+     <code>vX.Y.Z</code> builds and publishes the multi-arch container images and Android APK.</p>
+  <p>Gymava is built as an open-source fork of
+     <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> under the
+     GNU AGPL v3.0. The app itself needs no AI service &mdash; the
+     <a href="#coach">AI coach</a> and the <a href="#mcp">MCP server</a>
+     are opt-in. <a href="https://github.com/AliDehghani06/gymava#readme" rel="noopener">More on this in the README</a>.</p>
   <p>The exercise database comes from
      <a href="https://github.com/hasaneyldrm/exercises-dataset" rel="noopener">hasaneyldrm/exercises-dataset</a>:
      1,324 exercises with animations and instructions. The metadata and instruction text are
@@ -923,17 +912,16 @@ Leg Day,Leg Press,2026-08-21,200,1</code></pre>
     <tr><td><code>docker compose pull</code> says "denied"</td><td>Build from source instead: <code>docker compose up -d --build</code>.</td></tr>
     <tr><td>Exercise images blank in an old build</td><td>Fixed in current images. <code>VITE_IMG_BASE</code>/<code>VITE_GIF_BASE</code> are <b>build-time</b>: they're baked into the bundle when the frontend compiles, so setting them at runtime does nothing to a prebuilt image — redirect media in your reverse proxy instead, or rebuild.</td></tr>
   </table>
-  <p>Still stuck? The <a href="https://discord.gg/e62jY6fwVb" rel="noopener">Discord</a> is
-     the quickest way to get an answer;
+  <p>Still stuck? Open
      <a href="https://github.com/AliDehghani06/gymava/discussions" rel="noopener">Discussions</a>
-     are better for anything the next person should find by searching, and
+     for questions so the next person finds the answer by searching, and
      <a href="https://github.com/AliDehghani06/gymava/issues" rel="noopener">issues</a> for bugs.</p>
 
   <h2 id="privacy">Privacy — the complete list</h2>
   <ul>
     <li><b>The app collects nothing.</b> No telemetry, no analytics, no crash reporting, no
         accounts on anyone else's server. The mobile app goes online only for exercise
-        media from a CDN and, when you open Settings, for GitLab's public release list (the update
+        media from a CDN and, when you open Settings, for GitHub's public release list (the update
         check). In the browser, a self-hosted instance talks only to your own server.</li>
     <li><b>Passkey private keys never leave your device</b> — the server stores only public
         keys.</li>
@@ -967,17 +955,14 @@ Leg Day,Leg Press,2026-08-21,200,1</code></pre>
      migrates everything, or <a href="#mobile-server">pair the app to your server</a> and
      keep using it.</p>
   <h3>What's on the roadmap?</h3>
-  <p>A small, themed release roughly every two weeks. Next up: a session queue beside the
-     fixed week, programmes and phases, a second round on the progression engine (AMRAP,
-     %1RM and 5/3/1-style waves), cardio intervals; then the move to a database (v1.4.0, the one
-     compatibility break), better search, OIDC login, a trainer role and an App Store build for
-     iPhone. The full plan with dates is in
-     <a href="https://github.com/AliDehghani06/gymava/blob/main/ROADMAP.md" rel="noopener">ROADMAP.md</a>;
-     ideas and pull requests welcome.</p>
-  <h3>Was Gymava written with AI?</h3>
-  <p>It's developed with Claude Code, and a large share of the code is drafted that way &mdash;
-     reviewed, tested and released by the maintainer. The app itself calls no AI service unless
-     you switch the coach on. See <a href="#arch">How it's built</a>.</p>
+  <p>Upcoming features and historical milestones are tracked in
+     <a href="https://github.com/AliDehghani06/gymava/blob/main/ROADMAP.md" rel="noopener">ROADMAP.md</a>
+     and <a href="https://github.com/AliDehghani06/gymava/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG.md</a>;
+     ideas and pull requests are welcome.</p>
+  <h3>How is Gymava built?</h3>
+  <p>Gymava extends openGym under the GNU AGPL v3.0. Every release is tested by the automated
+     frontend, API, and MCP suites. The app itself calls no AI service unless you switch the
+     coach on. See <a href="#arch">How it's built</a>.</p>
   <h3>Where does the exercise database come from?</h3>
   <p>From <a href="https://github.com/hasaneyldrm/exercises-dataset" rel="noopener">hasaneyldrm/exercises-dataset</a>:
      1,324 exercises with animations and instructions, localized in 12 of Gymava's 17 UI
@@ -1002,7 +987,7 @@ Leg Day,Leg Press,2026-08-21,200,1</code></pre>
 </main>
 
 <footer><div class="wrap foot">
-  <span class="c">Gymava · AGPL-3.0 · © 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
+  <span class="c">Gymava · AGPL-3.0 · Based on <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">openGym</a> (&copy; Duarte Santos) · Modifications &copy; 2026 <a href="https://github.com/AliDehghani06" rel="noopener">Ali Dehghani</a></span>
   <div class="links">
     <a href="docs.html">Docs</a>
     <a href="about.html">About</a>

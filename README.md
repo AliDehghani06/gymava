@@ -266,9 +266,10 @@ or a pull request helps just as much.
 
 ## License
 
-**Gymava's own code** is licensed under the [GNU AGPL v3.0](LICENSE). You can self-host, use,
-modify and share it; if you run a modified version as a network service, you have to offer that
-version's source under the same license.
+**Gymava's codebase** is licensed under the [**GNU AGPL v3.0**](LICENSE) (`AGPL-3.0-or-later`):
+
+- Derived from [**openGym**](https://github.com/DuarteSantos8/openGym) (Copyright (C) 2026 Duarte Santos), with extensions and modifications for **Gymava** (Copyright (C) 2026 Ali Dehghani).
+- You can self-host, use, modify, and share it; if you run a modified version as a network service or distribute binaries, you must provide the complete corresponding source code under the same AGPL v3.0 license.
 
 > [!IMPORTANT]
 > **The exercise media is not covered by that license.** Exercise metadata and instruction text come

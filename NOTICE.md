@@ -1,16 +1,23 @@
-# Third-party notices
+# Notices & Attributions
 
-Gymava — Copyright (C) 2026 Ali Dehghani.
-Gymava's own code is licensed under the **GNU AGPL v3.0** (see [LICENSE](LICENSE)).
+**Gymava** is a modified and extended fork based on [**openGym**](https://github.com/DuarteSantos8/openGym),
+originally developed by **Duarte Santos** and licensed under the **GNU Affero General Public License v3.0
+(AGPL-3.0-or-later)** (see [LICENSE](LICENSE)).
 
-## App store exception
+- **Upstream openGym codebase (versions v1.0.0 – v1.3.9):**
+  Copyright (C) 2026 Duarte Santos and openGym contributors (`https://github.com/DuarteSantos8/openGym`),
+  licensed under **GNU AGPL v3.0**.
+- **Gymava modifications and extensions (October 2026 / v1.4.0 onward):**
+  Copyright (C) 2026 Ali Dehghani (`https://github.com/AliDehghani06/gymava`),
+  licensed under **GNU AGPL v3.0-or-later**.
+  Major modifications include multi-location visual equipment profiles, full Persian (`fa`) localization
+  with RTL typography, Solar Hijri (Shamsi) calendar & Saturday week-start, athletic lifestyle & RHR
+  readiness tracking, persistent Android background pedometer service, routine folders & archiving, and
+  date-range backup export.
 
-As an additional permission under section 7 of the AGPL v3.0, the copyright holder permits
-distribution of the Gymava mobile application through app store platforms (such as the
-Apple App Store and Google Play) whose terms of service would otherwise be incompatible
-with the AGPL, provided the corresponding source code remains available under the AGPL at
-the project repository. This permission applies to the distribution channel only and does
-not otherwise limit the license.
+Per GNU AGPL v3.0 §7, no App Store distribution exception is asserted for Gymava; it is distributed
+as open-source code, self-hostable Docker builds, and direct GitHub Releases Android APKs under the
+standard GNU AGPL v3.0 terms.
 
 ## Body diagram geometry
 
